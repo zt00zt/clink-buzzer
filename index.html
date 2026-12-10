@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Clink Buzzer：四題測出你是哪種酒，找到你今晚的音和碰杯夥伴。">
+<meta name="description" content="Clink Buzzer：測出你是哪種酒，找到你今晚的音和碰杯夥伴。">
 <meta property="og:title" content="Clink Buzzer｜你是哪種酒？">
-<meta property="og:description" content="四題測出你是哪種酒，找到你今晚的音和碰杯夥伴。">
+<meta property="og:description" content="測出你是哪種酒，找到你今晚的音和碰杯夥伴。">
 <meta name="theme-color" content="#E8401C">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cpolygon points=%2220,15 80,15 70,90 30,90%22 fill=%22%23E8401C%22 stroke=%22%23141318%22 stroke-width=%228%22/%3E%3C/svg%3E">
 <title>Clink Buzzer｜你是哪種酒？</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+TC:wght@400;700;900&family=Space+Mono:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+TC:wght@400;700;900&family=Space+Mono:wght@700&family=Caveat:wght@700&display=swap">
 <style>
 /* VOICE playful party, Clink Buzzer VI (flat) · IDEA a party entry card + glass instrument
    PICTURE five coloured cups that clink · COLOUR paper/ink + five cup colours
@@ -49,24 +49,58 @@ button{font:inherit;color:inherit;cursor:pointer}
 </header>
 
 <style>
-.hero{display:grid;gap:22px}
-.hero h1{font-size:clamp(34px,9vw,48px);font-weight:900;line-height:1.1;text-wrap:balance}
+.hero{display:grid;gap:20px}
+.hero h1{font-size:clamp(40px,11vw,60px);font-weight:900;line-height:1.08;text-wrap:balance}
+.hero h1 em{font-style:normal;color:var(--redtxt)}
 .hero p.sub{color:var(--soft)}
-.cupsvg{width:100%;height:auto;max-height:260px}
+.poster{position:relative;background:#141318;border:3px solid #141318;overflow:hidden}
+.poster svg{display:block;width:100%;height:auto}
+.sticky{position:absolute;right:12px;bottom:14px;background:#FFC93C;color:#141318;border:3px solid #141318;padding:6px 14px;transform:rotate(5deg);font:700 15px/1.3 'Space Mono',monospace}
+.sticky b{display:block;font:900 17px/1.3 'Noto Sans TC',sans-serif}
+.drinks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.drink{display:grid;justify-items:center;gap:4px;text-align:center;padding:10px 4px;background:var(--card);border:3px solid var(--line)}
+.drink svg{width:34px;height:40px}
+.drink p{font-size:13px;font-weight:700;line-height:1.3}
+.drink small{font-family:'Space Mono',monospace;font-size:13px;color:var(--soft)}
+.facts{display:flex;gap:8px;flex-wrap:wrap}
+.facts span{border:3px solid var(--line);padding:4px 12px;font:700 13px/1.6 'Space Mono',monospace}
 .row{display:flex;gap:12px;flex-wrap:wrap}
 .note{font-size:14px;color:var(--soft)}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.float{animation:bob 2.4s ease-in-out infinite}
+.float2{animation:bob 2.4s ease-in-out .8s infinite}
 </style>
 <section class="screen hero" id="s-intro">
-<p class="lab">入場表單 · 杯影交織的瞬時聲景</p>
-<h1>四題，測出你是哪種酒</h1>
-<svg class="cupsvg" viewBox="0 0 520 250" aria-label="兩個杯子傾斜碰在一起，碰撞點有紅色放射線">
-<g transform="rotate(-18 190 140)"><polygon points="120,40 260,40 240,230 140,230" fill="#FF5FA2" stroke="#141318" stroke-width="8" stroke-linejoin="round"/><path d="M128 100 q 25 -14 50 0 t 50 0 t 25 -4" fill="none" stroke="#141318" stroke-width="5"/></g>
-<g transform="rotate(18 330 140)"><polygon points="260,40 400,40 380,230 280,230" fill="#2E51C4" stroke="#141318" stroke-width="8" stroke-linejoin="round"/><path d="M268 100 q 25 -14 50 0 t 50 0 t 25 -4" fill="none" stroke="#141318" stroke-width="5"/></g>
-<g stroke="#E8401C" stroke-width="7" stroke-linecap="round"><line x1="260" y1="30" x2="260" y2="4"/><line x1="240" y1="34" x2="224" y2="12"/><line x1="280" y1="34" x2="296" y2="12"/><line x1="226" y1="48" x2="202" y2="38"/><line x1="294" y1="48" x2="318" y2="38"/></g>
+<p class="lab">入場測驗 · 杯影交織的瞬時聲景</p>
+<h1>測出你是<br><em>哪種酒</em>？</h1>
+<div class="poster">
+<svg viewBox="0 0 520 300" aria-label="黑底海報：粉紅杯和藍杯傾斜碰在一起，杯裡冒著氣泡，碰撞點有紅色放射線，四周飄著音符和網點">
+<defs><pattern id="ht" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="3.2" fill="#FF5FA2"/></pattern>
+<pattern id="ht2" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="3.2" fill="#C9EE4C"/></pattern>
+<radialGradient id="fade"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
+<mask id="m1"><circle cx="520" cy="0" r="170" fill="url(#fade)"/></mask><mask id="m2"><circle cx="0" cy="300" r="150" fill="url(#fade)"/></mask></defs>
+<rect width="520" height="300" fill="url(#ht)" mask="url(#m1)"/>
+<rect width="520" height="300" fill="url(#ht2)" mask="url(#m2)"/>
+<g transform="rotate(-18 200 180)"><polygon points="135,80 265,80 247,265 153,265" fill="#FF5FA2" stroke="#F3EEE4" stroke-width="7" stroke-linejoin="round"/><path d="M142 135 q 22 -12 44 0 t 44 0 t 30 -4" fill="none" stroke="#141318" stroke-width="5"/><g fill="#FBF7EF" opacity=".85"><circle cx="175" cy="170" r="6"/><circle cx="205" cy="200" r="4"/><circle cx="190" cy="230" r="5"/><circle cx="225" cy="160" r="3"/></g></g>
+<g transform="rotate(18 320 180)"><polygon points="255,80 385,80 367,265 273,265" fill="#2E51C4" stroke="#F3EEE4" stroke-width="7" stroke-linejoin="round"/><path d="M262 135 q 22 -12 44 0 t 44 0 t 30 -4" fill="none" stroke="#F3EEE4" stroke-width="5"/><g fill="#FBF7EF" opacity=".85"><circle cx="300" cy="175" r="5"/><circle cx="330" cy="210" r="6"/><circle cx="315" cy="240" r="3"/></g></g>
+<g stroke="#E8401C" stroke-width="7" stroke-linecap="round"><line x1="260" y1="66" x2="260" y2="34"/><line x1="236" y1="70" x2="216" y2="44"/><line x1="284" y1="70" x2="304" y2="44"/><line x1="220" y1="86" x2="192" y2="74"/><line x1="300" y1="86" x2="328" y2="74"/></g>
+<g class="float" font-family="Dela Gothic One, Arial, sans-serif" fill="#FFC93C"><text x="58" y="100" font-size="44">♪</text><text x="420" y="250" font-size="36">♫</text></g>
+<g class="float2" font-family="Dela Gothic One, Arial, sans-serif" fill="#C9EE4C"><text x="440" y="120" font-size="30">♪</text></g>
+<text x="24" y="40" font-family="Caveat, cursive" font-weight="700" font-size="40" fill="#F3EEE4" transform="rotate(-6 24 40)">clink!</text>
 </svg>
-<p class="sub">粉紅氣泡酒、Mojito、冰啤酒、紅酒還是藍色夏威夷？每種酒是一個杯子、一個音，測完就知道該去找誰碰杯。點選項時會聽到聲音，記得開音量。</p>
+<p class="sticky">TONIGHT<b>今晚你是哪一杯？</b></p>
+</div>
+<div class="drinks" aria-label="五種酒">
+<div class="drink"><svg viewBox="0 0 34 40" aria-hidden="true"><polygon points="3,3 31,3 26,37 8,37" fill="#FF5FA2" stroke="#141318" stroke-width="3"/></svg><p>粉紅氣泡酒</p><small>Do</small></div>
+<div class="drink"><svg viewBox="0 0 34 40" aria-hidden="true"><polygon points="3,3 31,3 26,37 8,37" fill="#C9EE4C" stroke="#141318" stroke-width="3"/></svg><p>Mojito</p><small>Mi</small></div>
+<div class="drink"><svg viewBox="0 0 34 40" aria-hidden="true"><polygon points="3,3 31,3 26,37 8,37" fill="#FFC93C" stroke="#141318" stroke-width="3"/></svg><p>冰啤酒</p><small>Sol</small></div>
+<div class="drink"><svg viewBox="0 0 34 40" aria-hidden="true"><polygon points="3,3 31,3 26,37 8,37" fill="#E8401C" stroke="#141318" stroke-width="3"/></svg><p>紅酒</p><small>La</small></div>
+<div class="drink"><svg viewBox="0 0 34 40" aria-hidden="true"><polygon points="3,3 31,3 26,37 8,37" fill="#2E51C4" stroke="#141318" stroke-width="3"/></svg><p>藍色夏威夷</p><small>高Do</small></div>
+</div>
+<p class="sub">每種酒是一個杯子、一個音。測完就知道你是哪一杯、該去找誰碰杯。點選項時會聽到聲音，記得開音量。</p>
+<div class="facts"><span>約 1 分鐘</span><span>5 種酒</span><span>5 個音</span></div>
 <div class="row">
-<button class="btn" id="go">開始</button>
+<button class="btn" id="go">開始測驗</button>
 <button class="btn alt" id="toLab">直接玩碰杯音效</button>
 </div>
 </section>
