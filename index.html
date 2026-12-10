@@ -61,7 +61,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media(max-width:480px){.sticky{padding:4px 10px;font-size:13px}.sticky b{font-size:14px}}
 .drinks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .drink{display:grid;justify-items:center;gap:4px;text-align:center;padding:10px 4px;background:var(--card);border:3px solid var(--line)}
-.drink svg{width:34px;height:40px}
+.drink .ic svg{width:40px;height:54px;display:block}
 .drink p{font-size:13px;font-weight:700;line-height:1.3}
 .drink small{font-family:'Space Mono',monospace;font-size:13px;color:var(--soft)}
 .facts{display:flex;gap:8px;flex-wrap:wrap}
@@ -93,11 +93,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 <p class="sticky">TONIGHT<b>今晚你是哪一杯？</b></p>
 </div>
 <div class="drinks" aria-label="五種酒">
-<div class="drink"><svg viewBox="0 0 34 40" aria-hidden="true"><polygon points="3,3 31,3 26,37 8,37" fill="#FF5FA2" stroke="#141318" stroke-width="3"/></svg><p>粉紅氣泡酒</p><small>Do</small></div>
-<div class="drink"><svg viewBox="0 0 34 40" aria-hidden="true"><polygon points="3,3 31,3 26,37 8,37" fill="#C9EE4C" stroke="#141318" stroke-width="3"/></svg><p>Mojito</p><small>Mi</small></div>
-<div class="drink"><svg viewBox="0 0 34 40" aria-hidden="true"><polygon points="3,3 31,3 26,37 8,37" fill="#FFC93C" stroke="#141318" stroke-width="3"/></svg><p>冰啤酒</p><small>Sol</small></div>
-<div class="drink"><svg viewBox="0 0 34 40" aria-hidden="true"><polygon points="3,3 31,3 26,37 8,37" fill="#E8401C" stroke="#141318" stroke-width="3"/></svg><p>紅酒</p><small>La</small></div>
-<div class="drink"><svg viewBox="0 0 34 40" aria-hidden="true"><polygon points="3,3 31,3 26,37 8,37" fill="#2E51C4" stroke="#141318" stroke-width="3"/></svg><p>藍色夏威夷</p><small>高Do</small></div>
+<div class="drink"><i class="ic" data-i="0"></i><p>粉紅氣泡酒</p><small>Do</small></div>
+<div class="drink"><i class="ic" data-i="1"></i><p>Mojito</p><small>Mi</small></div>
+<div class="drink"><i class="ic" data-i="2"></i><p>冰啤酒</p><small>Sol</small></div>
+<div class="drink"><i class="ic" data-i="3"></i><p>紅酒</p><small>La</small></div>
+<div class="drink"><i class="ic" data-i="4"></i><p>藍色夏威夷</p><small>高Do</small></div>
 </div>
 <p class="sub">每種酒是一個杯子、一個音。測完就知道你是哪一杯、該去找誰碰杯。點選項時會聽到聲音，記得開音量。</p>
 <div class="facts"><span>約 1 分鐘</span><span>5 種酒</span><span>5 個音</span></div>
@@ -153,18 +153,24 @@ input[type=text]{font:inherit;font-size:16px;min-height:48px;padding:10px 12px;b
 .res{display:grid;gap:18px}
 .rcard{border:4px solid #141318;padding:24px;display:grid;gap:10px;color:#141318}
 .rcard.dk{color:#F3EEE4}
+.rcard{position:relative}
+.ricon{position:absolute;right:16px;top:16px;width:clamp(84px,26vw,130px)}
+.ricon svg{width:100%;height:auto;display:block}
+.rcard h2,.rcard p#rdesc{padding-right:clamp(0px,4vw,20px)}
 .rcard .big{font-size:clamp(64px,22vw,110px);line-height:1}
 .rcard h2{font-size:clamp(28px,8vw,38px);font-weight:900}
 .rcard .lab{color:inherit}
 .code{font-family:'Space Mono',monospace;font-size:15px}
 .pair{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;background:var(--card);border:3px solid var(--line);padding:16px}
-.sw{width:56px;height:56px;border:3px solid #141318;display:grid;place-items:center;font-size:18px;color:#141318}
+.sw svg{width:34px;height:46px;display:block}
+.sw{width:56px;height:64px;border:3px solid #141318;display:grid;place-items:center;font-size:18px;color:#141318}
 .pair h3{font-size:19px;font-weight:900}
 .pair p{font-size:15px;color:var(--soft)}
 </style>
 <section class="screen res" id="s-res" hidden>
 <p class="lab">你是這一杯</p>
 <div class="rcard" id="rcard">
+<div class="ricon" id="ricon" aria-hidden="true"></div>
 <p class="lab" id="rlab"></p>
 <p class="disp big" id="rnote"></p>
 <h2 id="rname"></h2>
@@ -184,6 +190,7 @@ input[type=text]{font:inherit;font-size:16px;min-height:48px;padding:10px 12px;b
 .labhead h2{font-size:clamp(26px,7vw,34px);font-weight:900;line-height:1.2}
 .cups{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .cup{aspect-ratio:3/4;border:3px solid #141318;display:grid;place-items:center;align-content:center;gap:2px;color:#141318;font-size:clamp(16px,5vw,24px);clip-path:polygon(4% 0,96% 0,84% 100%,16% 100%);transition:transform .15s}
+.cup svg{width:52%;height:auto;display:block}
 .cup small{font-family:'Space Mono',monospace;font-size:12px}
 .cup.dk{color:#F3EEE4}
 .cup.up{transform:translateY(-10px) rotate(-6deg)}
@@ -227,6 +234,16 @@ const Q=[
  {t:'乾杯的時候，你會說？',o:['「乾啦！」','「敬大家！」','「辛苦了～」','不說話，微笑舉杯','來一句冷笑話']},
  {t:'選一個聲音',o:['鼓聲','吉他刷弦','鋼琴','雨聲','風鈴']},
  {t:'今晚你想帶走什麼？',o:['一段熱鬧的回憶','幾個新朋友','跟老朋友的深聊','一個好故事','一個意外']}];
+
+const K='#141318',W='#FBF7EF';
+const ICON=[
+ c=>`<path d="M16 4H32L29.5 38Q24 43 18.5 38Z" fill="${W}"/><path d="M17.3 14H30.7L29.5 38Q24 43 18.5 38Z" fill="${c}"/><g fill="${W}"><circle cx="22" cy="31" r="1.8"/><circle cx="26" cy="24" r="1.5"/><circle cx="23" cy="19" r="1.2"/></g><path d="M16 4H32L29.5 38Q24 43 18.5 38Z" fill="none" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M24 41V58M15 59H33" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`,
+ c=>`<path d="M11 12H35L33 61H13Z" fill="${W}"/><path d="M11.8 24H34.2L33 61H13Z" fill="${c}"/><path d="M29 30L39 2" stroke="#E8401C" stroke-width="3" stroke-linecap="round"/><g fill="#2E8B57" stroke="${K}" stroke-width="1.5"><ellipse cx="17" cy="21" rx="5" ry="2.6" transform="rotate(-25 17 21)"/><ellipse cx="25" cy="20" rx="5" ry="2.6" transform="rotate(20 25 20)"/></g><g fill="${W}" stroke="${K}" stroke-width="1.5"><rect x="17" y="38" width="6" height="6" rx="1"/><rect x="24" y="47" width="6" height="6" rx="1"/></g><path d="M11 12H35L33 61H13Z" fill="none" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><circle cx="36" cy="13" r="6" fill="#C9EE4C" stroke="${K}" stroke-width="2.5"/><path d="M36 7V19M30 13H42" stroke="${K}" stroke-width="1.2"/>`,
+ c=>`<path d="M7 18H33V60H7Z" fill="${c}"/><path d="M33 25H41V50H33" fill="none" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/><path d="M14 27V53M20 27V53M26 27V53" stroke="${W}" stroke-width="2" opacity=".7"/><path d="M7 18H33V60H7Z" fill="none" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><g fill="${W}" stroke="${K}" stroke-width="2.5"><circle cx="11" cy="16" r="6"/><circle cx="20" cy="12" r="7.5"/><circle cx="29.5" cy="16" r="6"/></g><path d="M7 19H33" stroke="${W}" stroke-width="4"/>`,
+ c=>`<path d="M11 5H37Q39 31 24 35Q9 31 11 5Z" fill="${W}"/><path d="M11.4 16H36.6Q37 31 24 34Q11 31 11.4 16Z" fill="${c}"/><path d="M15 20Q15 26 18 29" stroke="${W}" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/><path d="M11 5H37Q39 31 24 35Q9 31 11 5Z" fill="none" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M24 35V58M14 59H34" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`,
+ c=>`<path d="M13 10H35Q30 24 34 36Q37 52 24 54Q11 52 14 36Q18 24 13 10Z" fill="${W}"/><path d="M16.6 22H31.4Q30.5 28 34 36Q37 52 24 54Q11 52 14 36Q17.5 28 16.6 22Z" fill="${c}"/><g fill="${W}"><circle cx="21" cy="40" r="1.6"/><circle cx="27" cy="45" r="1.3"/></g><path d="M13 10H35Q30 24 34 36Q37 52 24 54Q11 52 14 36Q18 24 13 10Z" fill="none" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M24 54V59M16 60H32" stroke="${K}" stroke-width="3" stroke-linecap="round"/><path d="M12 12L6 4L18 7Z" fill="#FFC93C" stroke="${K}" stroke-width="2" stroke-linejoin="round"/><path d="M34 11L40 1" stroke="${K}" stroke-width="2"/><path d="M30 4Q40 -4 47 6Z" fill="#FF5FA2" stroke="${K}" stroke-width="2" stroke-linejoin="round"/>`];
+const icon=i=>`<svg viewBox="0 0 48 64" aria-hidden="true">${ICON[i](CUPS[i].c)}</svg>`;
+document.querySelectorAll('.ic[data-i]').forEach(el=>el.innerHTML=icon(+el.dataset.i));
 const $=id=>document.getElementById(id);
 const order=Q.map(()=>[0,1,2,3,4].sort(()=>Math.random()-.5));
 let qi=0,ans=Array(Q.length).fill(null),result=null;
@@ -260,10 +277,10 @@ $('info').addEventListener('submit',e=>{e.preventDefault();const i=score();const
 
 function renderRes(){const c=CUPS[result.cup],p=CUPS[c.partner],ch=chordFor(result.cup,c.partner),third=CUPS[ch[0]];
  const rc=$('rcard');rc.style.background=c.c;rc.classList.toggle('dk',!!c.dk);
- $('rlab').textContent=c.lab;$('rnote').textContent=c.note;$('rname').textContent=(result.nick?result.nick+'，你是':'你是')+'「'+c.name+'」';$('rdesc').textContent=c.desc;$('rcode').textContent='結果代碼 '+result.code;
+ $('ricon').innerHTML=icon(result.cup);$('rlab').textContent=c.lab;$('rnote').textContent=c.note;$('rname').textContent=(result.nick?result.nick+'，你是':'你是')+'「'+c.name+'」';$('rdesc').textContent=c.desc;$('rcode').textContent='結果代碼 '+result.code;
  sw($('pSw'),p);$('pTitle').textContent='最佳碰杯夥伴：'+p.note+'（'+p.name+'）';$('pText').textContent='找拿'+p.lab.split('· ')[1]+'的人碰杯，'+c.note+' 加 '+p.note+' 是好聽的三度音。';
  sw($('cSw'),third);$('cTitle').textContent='湊三人和弦：再找一個 '+third.note;$('cText').textContent='三杯一起碰，就是 '+ch[1]+'。'}
-function sw(el,c){el.style.background=c.c;el.style.color=c.dk?'#F3EEE4':'#141318';el.textContent=c.note}
+function sw(el,c){el.style.background=c.c;el.innerHTML=icon(CUPS.indexOf(c))}
 $('playMe').addEventListener('click',()=>play([result.cup],.45));
 $('playPair').addEventListener('click',()=>play([result.cup,CUPS[result.cup].partner],.5));
 $('playChord').addEventListener('click',()=>{const p=CUPS[result.cup].partner;play([result.cup,p,chordFor(result.cup,p)[0]],.55)});
@@ -273,7 +290,7 @@ $('again').addEventListener('click',()=>{ans.fill(null);qi=0;$('info').reset();r
 
 /* ---------- sound lab ---------- */
 const LOOP=8;let t0=null,ev=[],up=[],upTimer=null,count=0;const pairs={};
-$('cups').innerHTML=CUPS.map((c,i)=>`<button class="cup disp${c.dk?' dk':''}" data-i="${i}" style="background:${c.c}" aria-label="${c.lab} ${c.note}">${c.note}<small>${i+1}</small></button>`).join('');
+$('cups').innerHTML=CUPS.map((c,i)=>`<button class="cup disp${c.dk?' dk':''}" data-i="${i}" style="background:${c.c}" aria-label="${c.name} ${c.note}">${icon(i)}${c.note}<small>${i+1}</small></button>`).join('');
 const cupEls=[...document.querySelectorAll('.cup')];
 function raise(i){if(!audio())return;if(up.includes(i))return;up.push(i);cupEls[i].classList.add('up');clearTimeout(upTimer);
  if(up.length===1){glass(CUPS[i].f,ctx.currentTime+.01,.12);upTimer=setTimeout(()=>{drop()},1400)}
