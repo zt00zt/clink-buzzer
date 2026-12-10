@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Clink Buzzer：四題測出你是哪種酒，找到你今晚的音和碰杯夥伴。">
+<meta property="og:title" content="Clink Buzzer｜你是哪種酒？">
+<meta property="og:description" content="四題測出你是哪種酒，找到你今晚的音和碰杯夥伴。">
+<meta name="theme-color" content="#E8401C">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cpolygon points=%2220,15 80,15 70,90 30,90%22 fill=%22%23E8401C%22 stroke=%22%23141318%22 stroke-width=%228%22/%3E%3C/svg%3E">
+<title>Clink Buzzer｜你是哪種酒？</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+TC:wght@400;700;900&family=Space+Mono:wght@700&display=swap">
+<style>
+/* VOICE playful party, Clink Buzzer VI (flat) · IDEA a party entry card + glass instrument
+   PICTURE five coloured cups that clink · COLOUR paper/ink + five cup colours
+   TYPE Dela Gothic One + Noto Sans TC + Space Mono labels · LAYOUT one phone column, screens step through */
+:root{color-scheme:light dark;--bg:light-dark(#F3EEE4,#141318);--card:light-dark(#FBF7EF,#1F1E26);--ink:light-dark(#1C1B22,#F3EEE4);--soft:light-dark(#4A4650,#CFC9BE);--line:light-dark(#141318,#F3EEE4);--red:#E8401C;--redtxt:light-dark(#C8371A,#FF7A5C);--pink:#FF5FA2;--lime:#C9EE4C;--yellow:#FFC93C;--blue:#2E51C4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'Noto Sans TC',Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:600px;margin:0 auto;padding:20px max(4vw,16px) 48px}
+h1,h2,h3,p{margin:0}
+.lab{font-family:'Space Mono','Courier New',monospace;font-weight:700;font-size:13px;letter-spacing:.08em;color:var(--redtxt)}
+.disp{font-family:'Dela Gothic One',Arial,sans-serif;font-weight:400}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{min-height:52px;padding:12px 22px;border:3px solid #141318;background:var(--red);color:#FBF7EF;font-weight:900;font-size:18px}
+.btn.alt{background:var(--card);color:var(--ink);border-color:var(--line)}
+.btn:focus-visible,.opt:focus-visible,.cup:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+[hidden]{display:none!important}
+@keyframes pop{from{opacity:0;transform:translateY(14px)}}
+.screen{animation:pop .35s ease-out both}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
+.brand{font-size:20px;color:var(--redtxt)}
+.prog{display:flex;gap:6px}
+.prog i{width:12px;height:12px;border:2px solid var(--line);border-radius:50%}
+.prog i.on{background:var(--ink)}
+</style>
+<header class="top">
+<p class="disp brand">CLINK BUZZER</p>
+<div class="prog" id="prog" aria-hidden="true"></div>
+</header>
+
+<style>
+.hero{display:grid;gap:22px}
+.hero h1{font-size:clamp(34px,9vw,48px);font-weight:900;line-height:1.1;text-wrap:balance}
+.hero p.sub{color:var(--soft)}
+.cupsvg{width:100%;height:auto;max-height:260px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.note{font-size:14px;color:var(--soft)}
+</style>
+<section class="screen hero" id="s-intro">
+<p class="lab">入場表單 · 杯影交織的瞬時聲景</p>
+<h1>四題，測出你是哪種酒</h1>
+<svg class="cupsvg" viewBox="0 0 520 250" aria-label="兩個杯子傾斜碰在一起，碰撞點有紅色放射線">
+<g transform="rotate(-18 190 140)"><polygon points="120,40 260,40 240,230 140,230" fill="#FF5FA2" stroke="#141318" stroke-width="8" stroke-linejoin="round"/><path d="M128 100 q 25 -14 50 0 t 50 0 t 25 -4" fill="none" stroke="#141318" stroke-width="5"/></g>
+<g transform="rotate(18 330 140)"><polygon points="260,40 400,40 380,230 280,230" fill="#2E51C4" stroke="#141318" stroke-width="8" stroke-linejoin="round"/><path d="M268 100 q 25 -14 50 0 t 50 0 t 25 -4" fill="none" stroke="#141318" stroke-width="5"/></g>
+<g stroke="#E8401C" stroke-width="7" stroke-linecap="round"><line x1="260" y1="30" x2="260" y2="4"/><line x1="240" y1="34" x2="224" y2="12"/><line x1="280" y1="34" x2="296" y2="12"/><line x1="226" y1="48" x2="202" y2="38"/><line x1="294" y1="48" x2="318" y2="38"/></g>
+</svg>
+<p class="sub">粉紅氣泡酒、Mojito、冰啤酒、紅酒還是藍色夏威夷？每種酒是一個杯子、一個音，測完就知道該去找誰碰杯。點選項時會聽到聲音，記得開音量。</p>
+<div class="row">
+<button class="btn" id="go">開始</button>
+<button class="btn alt" id="toLab">直接玩碰杯音效</button>
+</div>
+</section>
+
+<style>
+.qhead{display:grid;gap:8px;margin-bottom:20px}
+.qhead h2{font-size:clamp(26px,7vw,34px);font-weight:900;line-height:1.2;text-wrap:balance}
+.opts{display:grid;gap:12px}
+.opt{display:flex;align-items:center;gap:14px;min-height:60px;padding:12px 18px;text-align:start;background:var(--card);border:3px solid var(--line);font-size:18px;font-weight:700;transition:transform .12s}
+.opt:active{transform:scale(.98)}
+.opt .k{font-family:'Space Mono',monospace;font-size:14px;color:var(--soft);width:22px}
+.opt.sel{background:var(--ink);color:var(--bg)}
+.opt.sel .k{color:var(--bg)}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:22px}
+</style>
+<section class="screen" id="s-q" hidden>
+<div class="qhead"><p class="lab" id="qlab">Q1 / 4</p><h2 id="qtext"></h2></div>
+<div class="opts" id="opts"></div>
+<div class="nav"><button class="btn alt" id="back">上一題</button><button class="btn" id="next" disabled>下一題</button></div>
+</section>
+
+<style>
+.form{display:grid;gap:18px;background:var(--card);border:3px solid var(--line);padding:22px}
+.field{display:grid;gap:8px}
+.field>label,.field>p{font-weight:900}
+input[type=text]{font:inherit;font-size:16px;min-height:48px;padding:10px 12px;border:3px solid var(--line);background:var(--bg);color:var(--ink)}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border:3px solid var(--line);font-weight:700}
+.seg input,.chk input{width:20px;height:20px;accent-color:#E8401C}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--soft)}
+</style>
+<section class="screen" id="s-info" hidden>
+<div class="qhead"><p class="lab">最後一步 · 選填</p><h2>讓我們認識你一點</h2></div>
+<form class="form" id="info">
+<div class="field"><label for="nick">暱稱</label><input type="text" id="nick" maxlength="20" autocomplete="nickname" placeholder="例如：小林"></div>
+<div class="field"><p id="knowL">今晚在場的人，你認識幾個？</p>
+<div class="seg" role="radiogroup" aria-labelledby="knowL">
+<label><input type="radio" name="know" value="0"> 0 個</label>
+<label><input type="radio" name="know" value="1-3"> 1–3 個</label>
+<label><input type="radio" name="know" value="4+"> 4 個以上</label>
+</div></div>
+<label class="chk"><input type="checkbox" id="consent"> 我同意今晚的碰杯時間與組合被記錄，用於研究（不記錄聲音和對話）。</label>
+<div class="nav" style="margin-top:4px"><button type="button" class="btn alt" id="back2">上一題</button><button class="btn" type="submit">看結果</button></div>
+</form>
+</section>
+
+<style>
+.res{display:grid;gap:18px}
+.rcard{border:4px solid #141318;padding:24px;display:grid;gap:10px;color:#141318}
+.rcard.dk{color:#F3EEE4}
+.rcard .big{font-size:clamp(64px,22vw,110px);line-height:1}
+.rcard h2{font-size:clamp(28px,8vw,38px);font-weight:900}
+.rcard .lab{color:inherit}
+.code{font-family:'Space Mono',monospace;font-size:15px}
+.pair{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;background:var(--card);border:3px solid var(--line);padding:16px}
+.sw{width:56px;height:56px;border:3px solid #141318;display:grid;place-items:center;font-size:18px;color:#141318}
+.pair h3{font-size:19px;font-weight:900}
+.pair p{font-size:15px;color:var(--soft)}
+</style>
+<section class="screen res" id="s-res" hidden>
+<p class="lab">你是這一杯</p>
+<div class="rcard" id="rcard">
+<p class="lab" id="rlab"></p>
+<p class="disp big" id="rnote"></p>
+<h2 id="rname"></h2>
+<p id="rdesc"></p>
+<p class="code" id="rcode"></p>
+</div>
+<div class="row"><button class="btn" id="playMe">聽我的音</button><button class="btn alt" id="playPair">試聽碰杯</button><button class="btn alt" id="playChord">試聽三人和弦</button></div>
+<div class="pair"><div class="sw disp" id="pSw"></div><div><h3 id="pTitle"></h3><p id="pText"></p></div></div>
+<div class="pair"><div class="sw disp" id="cSw"></div><div><h3 id="cTitle"></h3><p id="cText"></p></div></div>
+<p class="note">到入口領一個同色杯套，把這個畫面給工作人員看就好。這個網頁不會上傳任何資料。</p>
+<div class="row"><button class="btn alt" id="copy">複製我的結果</button><button class="btn alt" id="toLab2">去玩碰杯音效</button><button class="btn alt" id="again">重新填</button></div>
+<p class="note" id="copied" aria-live="polite"></p>
+</section>
+
+<style>
+.labhead{display:grid;gap:8px;margin-bottom:16px}
+.labhead h2{font-size:clamp(26px,7vw,34px);font-weight:900;line-height:1.2}
+.cups{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.cup{aspect-ratio:3/4;border:3px solid #141318;display:grid;place-items:center;align-content:center;gap:2px;color:#141318;font-size:clamp(16px,5vw,24px);clip-path:polygon(4% 0,96% 0,84% 100%,16% 100%);transition:transform .15s}
+.cup small{font-family:'Space Mono',monospace;font-size:12px}
+.cup.dk{color:#F3EEE4}
+.cup.up{transform:translateY(-10px) rotate(-6deg)}
+.cup.hit{animation:hit .3s}
+@keyframes hit{50%{transform:scale(1.08)}}
+.disc{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center;margin-top:22px;background:var(--card);border:3px solid var(--line);padding:16px}
+.disc svg{width:150px;height:150px}
+.stats{display:grid;gap:6px;font-size:15px}
+.stats b{font-size:22px;font-family:'Dela Gothic One',Arial,sans-serif;font-weight:400}
+@media(max-width:420px){.disc{grid-template-columns:1fr;justify-items:center}}
+</style>
+<section class="screen" id="s-lab" hidden>
+<div class="labhead"><p class="lab">音效測試 · SOUND TEST</p><h2>點兩個杯子，就是碰杯</h2>
+<p class="note">連續點 2～5 個杯子（間隔 0.6 秒內），就是大家一起乾杯。每次碰杯會錄進 8 秒一圈的唱盤，一圈圈疊上去。鍵盤也可以：1–5。</p></div>
+<div class="cups" id="cups"></div>
+<div class="disc">
+<svg viewBox="0 0 150 150" id="disc" aria-label="8 秒循環唱盤，點代表錄下的碰杯"></svg>
+<div class="stats" aria-live="polite">
+<p>碰杯次數 <b id="stN">0</b></p>
+<p>不同組合 <b id="stK">0</b></p>
+<p>最常碰的一對 <b id="stTop">—</b></p>
+</div>
+</div>
+<div class="row" style="margin-top:16px"><button class="btn" id="all5">五杯一起乾杯！</button></div>
+<div class="nav"><button class="btn alt" id="clear">清空唱盤</button><button class="btn alt" id="labBack">回到表單</button></div>
+</section>
+
+</div>
+
+<script>
+{
+const CUPS=[
+ {k:'do',note:'Do',name:'粉紅氣泡酒',lab:'CUP A · 粉紅杯',c:'#FF5FA2',dk:0,f:523.25,desc:'一開瓶就冒泡，你一到場子就熱了。今晚的第一杯交給你開。',partner:1},
+ {k:'mi',note:'Mi',name:'莫希托 Mojito',lab:'CUP B · 萊姆杯',c:'#C9EE4C',dk:0,f:659.25,desc:'清爽、好相處，跟誰都調得來，最會把人湊在一起。',partner:2},
+ {k:'sol',note:'Sol',name:'冰啤酒',lab:'CUP C · 黃杯',c:'#FFC93C',dk:0,f:783.99,desc:'最好入口的那一杯，熟人圈因為你更暖，大家都想跟你乾一杯。',partner:0},
+ {k:'la',note:'La',name:'紅酒',lab:'CUP D · 紅杯',c:'#E8401C',dk:0,f:880,desc:'要慢慢品，越聊越有味道。你看得到別人沒注意的細節。',partner:4},
+ {k:'hido',note:'高Do',name:'藍色夏威夷',lab:'CUP E · 藍杯',c:'#2E51C4',dk:1,f:1046.5,desc:'一端上桌就讓人驚呼，你總有讓人意外的點子。',partner:3}];
+const CHORD={'0-1':[2,'Do Mi Sol 大三和弦'],'1-2':[0,'Do Mi Sol 大三和弦'],'0-2':[1,'Do Mi Sol 大三和弦'],'3-4':[1,'La Do Mi 小三和弦']};
+const Q=[
+ {t:'走進聚會，你第一件事會？',o:['直接找人聊開','每一桌都去打招呼','找熟人坐下來','先看看大家在幹嘛','先研究飲料單']},
+ {t:'乾杯的時候，你會說？',o:['「乾啦！」','「敬大家！」','「辛苦了～」','不說話，微笑舉杯','來一句冷笑話']},
+ {t:'選一個聲音',o:['鼓聲','吉他刷弦','鋼琴','雨聲','風鈴']},
+ {t:'今晚你想帶走什麼？',o:['一段熱鬧的回憶','幾個新朋友','跟老朋友的深聊','一個好故事','一個意外']}];
+const $=id=>document.getElementById(id);
+const order=Q.map(()=>[0,1,2,3,4].sort(()=>Math.random()-.5));
+let qi=0,ans=Array(Q.length).fill(null),result=null;
+
+/* ---------- audio ---------- */
+let ctx=null,master=null;
+function audio(){try{if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=.8;const comp=ctx.createDynamicsCompressor();master.connect(comp);comp.connect(ctx.destination)}if(ctx.state==='suspended')ctx.resume();}catch(e){ctx=null}return ctx}
+function glass(f,t,g){const P=[[1,1,1.8],[2.76,.35,.9],[5.4,.16,.5],[8.93,.07,.3]];for(const [r,a,d] of P){const o=ctx.createOscillator(),v=ctx.createGain();o.type='sine';o.frequency.value=f*r;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g*a,t+.004);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v);v.connect(master);o.start(t);o.stop(t+d+.05)}}
+function tick(t,g){const n=Math.floor(ctx.sampleRate*.04),b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**3;const s=ctx.createBufferSource(),bp=ctx.createBiquadFilter(),v=ctx.createGain();s.buffer=b;bp.type='bandpass';bp.frequency.value=4200;bp.Q.value=1.4;v.gain.value=g*.9;s.connect(bp);bp.connect(v);v.connect(master);s.start(t)}
+function play(idx,g=.4,t){if(!audio())return;t=t??ctx.currentTime+.01;const each=g/Math.sqrt(idx.length);if(idx.length>1)tick(t,g);idx.forEach((i,j)=>glass(CUPS[i].f,t+j*.012,each))}
+
+/* ---------- screens ---------- */
+const screens=['s-intro','s-q','s-info','s-res','s-lab'];
+function show(id){screens.forEach(s=>$(s).hidden=s!==id);const p=$(id);p.style.animation='none';p.offsetHeight;p.style.animation='';prog(id);window.scrollTo(0,0)}
+function prog(id){const step=id==='s-q'?qi+1:id==='s-info'?5:id==='s-res'?6:0;$('prog').innerHTML=Array.from({length:6},(_,i)=>`<i class="${i<step?'on':''}"></i>`).join('');$('prog').hidden=id==='s-lab'}
+
+function renderQ(){const q=Q[qi];$('qlab').textContent=`Q${qi+1} / ${Q.length}`;$('qtext').textContent=q.t;
+ $('opts').innerHTML=order[qi].map((ci,n)=>`<button class="opt${ans[qi]===ci?' sel':''}" data-c="${ci}" aria-pressed="${ans[qi]===ci}"><span class="k">${'ABCDE'[n]}</span>${q.o[ci]}</button>`).join('');
+ $('next').disabled=ans[qi]===null;$('back').textContent=qi?'上一題':'回首頁'}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const c=+b.dataset.c;ans[qi]=c;play([c],.35);renderQ()});
+$('next').addEventListener('click',()=>{if(ans[qi]===null)return;if(qi<Q.length-1){qi++;renderQ();show('s-q')}else show('s-info')});
+$('back').addEventListener('click',()=>{if(qi){qi--;renderQ();show('s-q')}else show('s-intro')});
+$('back2').addEventListener('click',()=>{qi=Q.length-1;renderQ();show('s-q')});
+$('go').addEventListener('click',()=>{audio();qi=0;renderQ();show('s-q')});
+
+function score(){const s=[0,0,0,0,0];ans.forEach(a=>s[a]++);const max=Math.max(...s);const top=s.map((v,i)=>v===max?i:-1).filter(i=>i>=0);return top.includes(ans[2])?ans[2]:top[0]}
+function code(i){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let r='';for(let n=0;n<3;n++)r+=c[Math.floor(Math.random()*c.length)];return CUPS[i].k.toUpperCase()+'-'+r}
+function chordFor(a,b){const key=[a,b].sort((x,y)=>x-y).join('-');return CHORD[key]}
+$('info').addEventListener('submit',e=>{e.preventDefault();const i=score();const know=(document.querySelector('input[name=know]:checked')||{}).value||'';
+ result={cup:i,nick:$('nick').value.trim(),know,consent:$('consent').checked,code:code(i)};renderRes();show('s-res');setTimeout(()=>play([i],.45),250)});
+
+function renderRes(){const c=CUPS[result.cup],p=CUPS[c.partner],ch=chordFor(result.cup,c.partner),third=CUPS[ch[0]];
+ const rc=$('rcard');rc.style.background=c.c;rc.classList.toggle('dk',!!c.dk);
+ $('rlab').textContent=c.lab;$('rnote').textContent=c.note;$('rname').textContent=(result.nick?result.nick+'，你是':'你是')+'「'+c.name+'」';$('rdesc').textContent=c.desc;$('rcode').textContent='結果代碼 '+result.code;
+ sw($('pSw'),p);$('pTitle').textContent='最佳碰杯夥伴：'+p.note+'（'+p.name+'）';$('pText').textContent='找拿'+p.lab.split('· ')[1]+'的人碰杯，'+c.note+' 加 '+p.note+' 是好聽的三度音。';
+ sw($('cSw'),third);$('cTitle').textContent='湊三人和弦：再找一個 '+third.note;$('cText').textContent='三杯一起碰，就是 '+ch[1]+'。'}
+function sw(el,c){el.style.background=c.c;el.style.color=c.dk?'#F3EEE4':'#141318';el.textContent=c.note}
+$('playMe').addEventListener('click',()=>play([result.cup],.45));
+$('playPair').addEventListener('click',()=>play([result.cup,CUPS[result.cup].partner],.5));
+$('playChord').addEventListener('click',()=>{const p=CUPS[result.cup].partner;play([result.cup,p,chordFor(result.cup,p)[0]],.55)});
+$('copy').addEventListener('click',async()=>{const c=CUPS[result.cup];const txt=[`Clink Buzzer 結果 ${result.code}`,`暱稱：${result.nick||'—'}`,`杯子：${c.note}（${c.name}）`,`作答：${ans.map((a,i)=>Q[i].o[a]).join(' / ')}`,`認識在場：${result.know||'未填'}`,`同意記錄：${result.consent?'是':'否'}`].join('\n');
+ try{await navigator.clipboard.writeText(txt);$('copied').textContent='已複製，可以貼給工作人員。'}catch(e){$('copied').textContent='這個環境不能複製，請直接把畫面給工作人員看。'}});
+$('again').addEventListener('click',()=>{ans.fill(null);qi=0;$('info').reset();renderQ();show('s-q')});
+
+/* ---------- sound lab ---------- */
+const LOOP=8;let t0=null,ev=[],up=[],upTimer=null,count=0;const pairs={};
+$('cups').innerHTML=CUPS.map((c,i)=>`<button class="cup disp${c.dk?' dk':''}" data-i="${i}" style="background:${c.c}" aria-label="${c.lab} ${c.note}">${c.note}<small>${i+1}</small></button>`).join('');
+const cupEls=[...document.querySelectorAll('.cup')];
+function raise(i){if(!audio())return;if(up.includes(i))return;up.push(i);cupEls[i].classList.add('up');clearTimeout(upTimer);
+ if(up.length===1){glass(CUPS[i].f,ctx.currentTime+.01,.12);upTimer=setTimeout(()=>{drop()},1400)}
+ else if(up.length>=5)fire();else upTimer=setTimeout(fire,600)}
+function drop(){up.forEach(i=>cupEls[i].classList.remove('up'));up=[]}
+function fire(){clearTimeout(upTimer);const g=up.slice().sort((a,b)=>a-b);drop();if(g.length<2)return;play(g,.5);g.forEach(i=>{const el=cupEls[i];el.classList.remove('hit');el.offsetWidth;el.classList.add('hit')});
+ if(t0===null)t0=ctx.currentTime;const off=(ctx.currentTime-t0)%LOOP;ev.push({off,g,next:ctx.currentTime+LOOP});count++;
+ for(let a=0;a<g.length;a++)for(let b=a+1;b<g.length;b++){const k=CUPS[g[a]].note+'＋'+CUPS[g[b]].note;pairs[k]=(pairs[k]||0)+1}stats();dots()}
+function stats(){$('stN').textContent=count;const ks=Object.keys(pairs);$('stK').textContent=ks.length;$('stTop').textContent=ks.length?ks.sort((a,b)=>pairs[b]-pairs[a])[0]:'—'}
+function dots(){const R=58;let h=`<circle cx="75" cy="75" r="68" fill="#141318"/><circle cx="75" cy="75" r="44" fill="none" stroke="#4A4650" stroke-width="2"/><circle cx="75" cy="75" r="8" fill="#E8401C"/>`;
+ ev.slice(-60).forEach((e,n)=>{const a=e.off/LOOP*Math.PI*2-Math.PI/2,r=R-(n%3)*9;h+=`<circle cx="${(75+Math.cos(a)*r).toFixed(1)}" cy="${(75+Math.sin(a)*r).toFixed(1)}" r="5" fill="${CUPS[e.g[0]].c}" stroke="#F3EEE4" stroke-width="1.5"/>`});
+ h+=`<line id="ph" x1="75" y1="75" x2="75" y2="9" stroke="#F3EEE4" stroke-width="3" stroke-linecap="round"/>`;$('disc').innerHTML=h}
+dots();
+$('cups').addEventListener('click',e=>{const b=e.target.closest('.cup');if(b)raise(+b.dataset.i)});
+document.addEventListener('keydown',e=>{if($('s-lab').hidden)return;const n=+e.key;if(n>=1&&n<=5)raise(n-1)});
+setInterval(()=>{if(!ctx||!ev.length)return;const now=ctx.currentTime;for(const e of ev){while(e.next<now+.25){if(e.next>=now-.05)play(e.g,.2,e.next);e.next+=LOOP}}},100);
+(function spin(){if(ctx&&t0!==null){const ph=document.getElementById('ph');if(ph){const deg=((ctx.currentTime-t0)%LOOP)/LOOP*360;ph.setAttribute('transform',`rotate(${deg.toFixed(1)} 75 75)`)}}requestAnimationFrame(spin)})();
+$('all5').addEventListener('click',()=>{if(!audio())return;clearTimeout(upTimer);drop();up=[0,1,2,3,4];up.forEach(i=>cupEls[i].classList.add('up'));upTimer=setTimeout(fire,180)});
+$('clear').addEventListener('click',()=>{ev=[];t0=null;count=0;for(const k in pairs)delete pairs[k];stats();dots()});
+let labFrom='s-intro';
+function toLab(from){audio();labFrom=from;$('labBack').textContent=from==='s-res'?'回到結果':'回到表單';show('s-lab')}
+$('toLab').addEventListener('click',()=>toLab('s-intro'));$('toLab2').addEventListener('click',()=>toLab('s-res'));
+$('labBack').addEventListener('click',()=>show(labFrom));
+prog('s-intro');
+}
+</script>
+</body>
+</html>
