@@ -93,7 +93,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .st{font-weight:900;font-size:18px;line-height:1.45}
 .sd{color:var(--soft);font-size:16px;margin-top:4px}
 .sd b{color:var(--ink)}
-kbd,code.in{font:700 14px 'Space Mono',monospace;background:var(--card);border:2px solid var(--line);padding:0 6px;white-space:nowrap}
+kbd,code.in{font:700 14px 'Space Mono',monospace;background:var(--card);border:2px solid var(--line);padding:0 6px;overflow-wrap:anywhere}
 details.help{margin-top:8px;font-size:15px}
 details.help summary{cursor:pointer;font-weight:700;color:var(--redtxt)}
 details.help p{margin-top:6px;color:var(--soft)}
@@ -109,6 +109,7 @@ table.buy{width:100%;border-collapse:collapse;font-size:15px}
 table.buy td,table.buy th{padding:8px 6px;border-bottom:2px solid var(--line);text-align:left;vertical-align:top}
 table.buy th{font:700 13px 'Space Mono',monospace}
 table.buy td.p{white-space:nowrap;font-weight:700;text-align:right}
+@media(max-width:600px){table.buy tr:first-child{display:none}table.buy tr{display:grid;grid-template-columns:auto 1fr;gap:0 10px;border-bottom:2px solid var(--line);padding:8px 0}table.buy td{border:0;padding:2px 0}table.buy td:first-child{grid-column:1/-1}table.buy td:nth-child(2)::before{content:'數量 '}}
 </style>
 
 <div id="parts">
