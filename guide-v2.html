@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clink Buzzer 杯套 v2 執行教學</title>
+<meta name="claude:search" content="Clink Buzzer 綁帶杯套 v2 執行教學：XIAO ESP32-C3、MPU6050、WS2812B 與鋰電池，一步一步打勾完成；附接線圖、杯子與接收端程式、OpenSCAD 零件盒模型。綁帶可以調整，大小杯都能用。">
+<meta name="description" content="一步一步做出碰一下就響的綁帶杯套：買零件、接線、上傳程式、做綁帶、接上網頁。">
+<meta name="theme-color" content="#E8401C">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+TC:wght@400;700;900&family=Space+Mono:wght@400;700&family=Caveat:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F3EEE4,#141318);--card:light-dark(#FBF7EF,#1F1E26);--ink:light-dark(#1C1B22,#F3EEE4);--soft:light-dark(#4A4650,#CFC9BE);--line:light-dark(#141318,#F3EEE4);--red:#E8401C;--redtxt:light-dark(#C8371A,#FF7A5C)}
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#F3EEE4;--card:#FBF7EF;--ink:#1C1B22;--soft:#4A4650;--line:#141318;--redtxt:#C8371A}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 'Noto Sans TC',Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:20px max(4vw,16px) 64px}
+h1,h2,h3,p{margin:0}
+a{color:var(--redtxt)}
+.disp{font-family:'Dela Gothic One',Arial,sans-serif;font-weight:400}
+.lab{font:700 13px/1.4 'Space Mono',monospace;letter-spacing:.06em;color:var(--redtxt)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #2E51C4;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.top a{font:700 14px 'Space Mono',monospace;text-decoration:none}
+.hero{display:grid;gap:14px;margin-bottom:22px;position:relative}
+.hero h1{font-size:clamp(34px,8.5vw,54px);font-weight:900;line-height:1.1;text-wrap:balance}
+.hero h1 em{font-style:normal;color:var(--redtxt)}
+.hero p{color:var(--soft)}
+.hand{font-family:Caveat,cursive;font-weight:700;font-size:34px;color:var(--redtxt);position:absolute;right:4px;top:28px;transform:rotate(-8deg)}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pills span{border:3px solid var(--line);padding:3px 12px;font:700 14px/1.6 'Space Mono',monospace}
+.prog{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;display:grid;gap:6px}
+.bar{height:16px;border:3px solid var(--line);background:var(--card)}
+.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .3s}
+.prog p{font-size:14px;color:var(--soft)}
+.map{background:#141318;border:3px solid #141318;margin:8px 0 10px}
+.map svg{display:block;width:100%;height:auto}
+.cap{font-size:15px;color:var(--soft);margin-bottom:26px}
+.part{border:3px solid var(--line);background:var(--card);margin-bottom:16px}
+.part>summary{list-style:none;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:16px 18px;cursor:pointer}
+.part>summary::-webkit-details-marker{display:none}
+.pn{width:54px;height:54px;display:grid;place-items:center;border:3px solid #141318;font-size:24px;color:#141318}
+.part h2{font-size:22px;font-weight:900;line-height:1.3}
+.part .meta{font-size:14px;color:var(--soft)}
+.chev{font:700 22px 'Space Mono',monospace;transition:transform .2s}
+.part[open] .chev{transform:rotate(90deg)}
+.part.done{opacity:.75}
+.body{padding:0 18px 18px;display:grid;gap:14px}
+.step{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;padding:14px;border:3px solid var(--line);background:var(--bg)}
+.step input{appearance:none;width:34px;height:34px;border:3px solid var(--line);background:var(--card);margin:2px 0 0;cursor:pointer;display:grid;place-items:center}
+.step input:checked{background:var(--red);border-color:var(--red)}
+.step input:checked::after{content:'';width:10px;height:18px;border:solid #FBF7EF;border-width:0 4px 4px 0;transform:translateY(-2px) rotate(45deg)}
+.step.ok .st{text-decoration:line-through;text-decoration-thickness:2px;opacity:.7}
+.st{font-weight:900;font-size:18px;line-height:1.45}
+.sd{color:var(--soft);font-size:16px;margin-top:4px}
+.sd b{color:var(--ink)}
+kbd,code.in{font:700 14px 'Space Mono',monospace;background:var(--card);border:2px solid var(--line);padding:0 6px;overflow-wrap:anywhere}
+details.help{margin-top:8px;font-size:15px}
+details.help summary{cursor:pointer;font-weight:700;color:var(--redtxt)}
+details.help p{margin-top:6px;color:var(--soft)}
+.copyrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.cbtn{min-height:44px;padding:8px 16px;border:3px solid #141318;background:var(--red);color:#FBF7EF;font-weight:900;text-decoration:none;display:inline-flex;align-items:center}
+.cbtn.alt{background:var(--card);color:var(--ink);border-color:var(--line)}
+pre{margin:8px 0 0;max-height:240px;overflow:auto;background:#141318;color:#F3EEE4;padding:12px;font:13px/1.5 'Space Mono',monospace;border:3px solid #141318}
+.url{display:block;font:700 14px 'Space Mono',monospace;word-break:break-all;background:var(--card);border:2px solid var(--line);padding:8px 10px;margin-top:6px}
+.cheer{text-align:center;font-weight:900;font-size:16px;color:var(--soft);padding:4px}
+.warn{border:3px solid #E8401C;background:light-dark(#FBE3DA,#3A1A14);padding:12px 14px;font-size:15px}
+.warn b{color:var(--redtxt)}
+.fig{background:var(--card);border:3px solid var(--line);padding:10px;display:grid;place-items:center;gap:6px}
+.fig svg{width:100%;max-width:560px;height:auto;display:block}.fig img{width:100%;max-width:420px;height:auto;display:block}
+.fig p{font-size:14px;color:var(--soft)}
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+table.t td,table.t th{padding:8px 6px;border-bottom:2px solid var(--line);text-align:left;vertical-align:top}
+table.t th{font:700 13px 'Space Mono',monospace}
+table.t td.p{white-space:nowrap;font-weight:700;text-align:right}
+.wire{display:inline-block;width:28px;height:8px;border:2px solid #141318;vertical-align:middle}
+@media(max-width:600px){table.buy tr:first-child{display:none}table.buy tr{display:grid;grid-template-columns:auto 1fr;gap:0 10px;border-bottom:2px solid var(--line);padding:8px 0}table.buy td{border:0;padding:2px 0}table.buy td:first-child{grid-column:1/-1}}
+.foot{margin-top:28px;display:grid;gap:10px;font-size:15px;color:var(--soft)}
+.foot button{justify-self:start}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top"><p class="disp" style="color:var(--redtxt);font-size:20px">CLINK BUZZER</p><a href="#parts">跳到步驟 ↓</a></header>
+<section class="hero">
+<p class="lab">杯套 v2 · 執行教學 · 綁帶杯套（不包杯底・大小杯都能用）</p>
+<h1>一條綁帶，<br>讓杯子<em>碰一下就響</em></h1>
+<p class="hand" aria-hidden="true">clink!</p>
+<p>一次只做一步，做完就打勾。進度會存在這台裝置上，關掉再打開也不會不見。卡住了就點「卡住了？」。</p>
+<div class="pills"><span>8 個部分</span><span>約 1 天（含列印）</span><span>一杯約 NT$445–770</span></div>
+</section>
+<div class="prog" aria-live="polite"><div class="bar"><i id="barI"></i></div><p id="progT">0 / 0 完成</p></div>
+
+<div class="map">
+<svg viewBox="0 0 680 260" aria-label="運作方式：兩個繞著綁帶杯套的杯子碰在一起，杯套用無線訊號傳給插在電腦上的接收端，電腦上的網頁發出兩個杯子的音">
+<g font-family="Noto Sans TC, sans-serif" font-weight="900" fill="#F3EEE4" font-size="18">
+<g transform="rotate(-12 95 140)"><polygon points="40,50 150,50 136,210 54,210" fill="#FBF7EF" stroke="#F3EEE4" stroke-width="5"/><polygon points="46,140 144,140 136,210 54,210" fill="#FF5FA2" stroke="#141318" stroke-width="4"/><line x1="50" y1="150" x2="140" y2="150" stroke="#FFC93C" stroke-width="6" stroke-dasharray="10 6"/></g>
+<g transform="rotate(12 215 140)"><polygon points="160,50 270,50 256,210 174,210" fill="#FBF7EF" stroke="#F3EEE4" stroke-width="5"/><polygon points="166,140 264,140 256,210 174,210" fill="#C9EE4C" stroke="#141318" stroke-width="4"/><line x1="170" y1="150" x2="260" y2="150" stroke="#FFC93C" stroke-width="6" stroke-dasharray="10 6"/></g>
+<g stroke="#E8401C" stroke-width="5" stroke-linecap="round"><line x1="155" y1="38" x2="155" y2="14"/><line x1="138" y1="42" x2="126" y2="22"/><line x1="172" y1="42" x2="184" y2="22"/></g>
+<text x="96" y="248">杯子 0、1</text>
+<g fill="none" stroke="#FFC93C" stroke-width="5" stroke-linecap="round"><path d="M300 120 q 12 -14 0 -28"/><path d="M318 132 q 22 -26 0 -52"/><path d="M336 144 q 32 -38 0 -76"/></g>
+<text x="284" y="180" fill="#FFC93C" font-size="15">ESP-NOW</text>
+<rect x="382" y="96" width="44" height="54" fill="#141318" stroke="#F3EEE4" stroke-width="3"/><rect x="394" y="84" width="20" height="14" fill="#CFC9BE"/><text x="370" y="200">接收端</text>
+<path d="M426 140 C 470 140 470 170 505 170" stroke="#F3EEE4" stroke-width="5" fill="none"/><text x="444" y="128" font-size="14" fill="#CFC9BE">USB</text>
+<rect x="505" y="70" width="150" height="100" rx="6" fill="#FBF7EF" stroke="#F3EEE4" stroke-width="3"/><rect x="490" y="170" width="180" height="12" rx="4" fill="#CFC9BE"/>
+<text x="530" y="112" fill="#141318" font-size="16">Chrome 網頁</text><text x="545" y="148" fill="#E8401C" font-size="30" font-family="Dela Gothic One, sans-serif">♪♫</text>
+<text x="545" y="215">電腦</text>
+</g>
+</svg>
+</div>
+<p class="cap">兩個杯子碰到的瞬間會<b>同時</b>晃一下 → 各自用無線喊「我被碰了」→ 接收端轉給網頁 → 網頁看到兩杯在 0.2 秒內一起喊，就播出它們的和聲。</p>
+
+<div id="parts">
+
+<details class="part" data-part="1" open>
+<summary><span class="pn disp" style="background:#FF5FA2">1</span><span><h2>買東西</h2><p class="meta">先做 2 個杯子＋1 個接收端</p></span><span class="chev">›</span></summary>
+<div class="body">
+<p class="lab">每個杯套</p>
+<table class="t buy">
+<tr><th>每個杯套</th><th>數量</th><th style="text-align:right">參考價</th></tr>
+<tr><td><b>Seeed XIAO ESP32-C3</b>（大拇指大的主板，有無線、能充鋰電池）</td><td>1</td><td class="p">NT$250–450</td></tr>
+<tr><td><b>MPU6050 加速度計</b>（藍色小板，常叫 GY-521）</td><td>1</td><td class="p">NT$60–100</td></tr>
+<tr><td><b>鋰聚合物電池</b> 3.7V 300–400mAh，<b>要有保護板</b>（例如 402535）</td><td>1</td><td class="p">NT$100–150</td></tr>
+<tr><td><b>迷你自鎖式按壓開關</b>（按一下開、再按一下關）</td><td>1</td><td class="p">NT$5–10</td></tr>
+<tr><td><b>WS2812B mini 燈</b>（單顆或一小段燈條）</td><td>1</td><td class="p">NT$10–20</td></tr>
+<tr><td><b>背對背魔鬼氈綁帶</b> 寬 25mm，剪約 33 公分（一卷能剪很多條）</td><td>1 條</td><td class="p">約 NT$10–20</td></tr>
+<tr><td><b>PLA 或 TPU 線材</b>（印兩個零件盒，約 10g；挑杯子的顏色）</td><td>—</td><td class="p">NT$10–20</td></tr>
+</table>
+<p class="lab">只要買一次</p>
+<table class="t buy">
+<tr><th>只要買一次</th><th>數量</th><th style="text-align:right">參考價</th></tr>
+<tr><td><b>XIAO ESP32-C3</b>（當接收端，不用接任何東西）</td><td>1</td><td class="p">NT$250–450</td></tr>
+<tr><td><b>USB-C 傳輸線</b>（能傳資料的）</td><td>1–2</td><td class="p">NT$100–200</td></tr>
+<tr><td><b>30AWG 矽膠線</b>、焊錫、熱縮套管、雙面泡棉膠</td><td>各 1</td><td class="p">NT$150–300</td></tr>
+<tr><td><b>同款杯子</b>（杯身平滑的塑膠杯或玻璃杯，多買備用）</td><td>4–8</td><td class="p">NT$100–400</td></tr>
+<tr><td>烙鐵、三用電表、游標卡尺（系上能借就不用買）</td><td>—</td><td class="p">0–2,000</td></tr>
+</table>
+<div class="step"><input type="checkbox" aria-label="完成：買杯套零件"><div><p class="st">買 2 份「每個杯套」的零件</p><p class="sd">網拍或電子材料行搜尋 <code class="in">XIAO ESP32C3</code>、<code class="in">GY-521</code>、<code class="in">402535 鋰電池</code>、<code class="in">WS2812B mini</code>。</p>
+<details class="help"><summary>卡住了？</summary><p>XIAO 要買「ESP32<b>C3</b>」這款，不是 S3 也不是 SAMD21（程式和腳位都不一樣）。MPU6050 買已經焊好排針或沒焊都可以，沒焊比較薄。</p></details></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：買接收端和耗材"><div><p class="st">再買 1 塊 XIAO 當接收端，和線材耗材</p><p class="sd">接收端那塊只插在電腦上，不用焊。</p></div></div>
+<p class="cheer">價格是 2026 年 12 月的網路參考價，實際以店家為準。</p>
+</div>
+</details>
+
+<details class="part" data-part="2">
+<summary><span class="pn disp" style="background:#C9EE4C">2</span><span><h2>電腦準備</h2><p class="meta">約 30 分鐘 · 只要做一次</p></span><span class="chev">›</span></summary>
+<div class="body">
+<div class="step"><input type="checkbox" aria-label="完成：安裝 Arduino IDE"><div><p class="st">下載並安裝 Arduino IDE</p><p class="sd">到 <a href="https://www.arduino.cc/en/software" target="_blank" rel="noopener">arduino.cc/en/software</a> 下載你電腦的版本（Intel 晶片的 Mac 選 <b>macOS Intel</b>），裝好打開。</p>
+<details class="help"><summary>卡住了？</summary><p>網站問要不要捐款，按「Just Download」。Mac 說「無法驗證開發者」，到「系統設定 → 隱私權與安全性」按「強制打開」。</p></details></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：加入 ESP32 網址"><div><p class="st">把 ESP32 的網址貼進設定</p><p class="sd"><kbd>Arduino IDE</kbd> → <kbd>Settings…</kbd> → 「Additional boards manager URLs」→ 貼上 → <kbd>OK</kbd>。</p>
+<code class="url" id="u1">https://espressif.github.io/arduino-esp32/package_esp32_index.json</code>
+<div class="copyrow"><button class="cbtn alt" data-copy="u1">複製網址</button></div></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：安裝 esp32 板子"><div><p class="st">安裝 esp32 板子</p><p class="sd">左邊直排圖示的<b>第二個</b>（板子）→ 搜尋 <code class="in">esp32</code> → 找「esp32 by Espressif Systems」→ <kbd>INSTALL</kbd>。檔案很大，要等幾分鐘。</p></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：安裝 NeoPixel 函式庫"><div><p class="st">安裝燈的函式庫</p><p class="sd">左邊直排圖示的<b>第三個</b>（書本）→ 搜尋 <code class="in">Adafruit NeoPixel</code> → <kbd>INSTALL</kbd>。</p></div></div>
+<p class="cheer">電腦準備好了，最無聊的部分結束！</p>
+</div>
+</details>
+
+<details class="part" data-part="3">
+<summary><span class="pn disp" style="background:#FFC93C">3</span><span><h2>先上傳程式（還不用焊）</h2><p class="meta">約 15 分鐘 · 先確認板子是好的</p></span><span class="chev">›</span></summary>
+<div class="body">
+<div class="step"><input type="checkbox" aria-label="完成：接上第一塊 XIAO"><div><p class="st">用 USB-C 線把第 1 塊 XIAO 接上電腦</p><p class="sd">上方下拉選單 → <kbd>Select other board and port…</kbd> → 板子搜尋 <code class="in">XIAO_ESP32C3</code> → 連接埠選有 <code class="in">usbmodem</code> 的 → <kbd>OK</kbd>。</p>
+<details class="help"><summary>找不到連接埠？</summary><p>1. 換一條線（很多線只能充電）。2. 按住板子上的 <b>B</b>（BOOT）小按鈕不放，再插上 USB，然後放開，連接埠就會出現。上傳完按一下 <b>R</b>（RESET）。</p></details></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：貼上杯子程式"><div><p class="st">開新檔案，貼上「杯子程式」</p><p class="sd"><kbd>File</kbd> → <kbd>New Sketch</kbd> → 全部刪掉（<kbd>⌘A</kbd>）→ 按下面「複製杯子程式」→ 貼上（<kbd>⌘V</kbd>）。第一個杯子不用改任何字。</p>
+<div class="copyrow"><button class="cbtn" data-copy="codeCup">複製杯子程式</button></div>
+<pre id="codeCup">// Clink Buzzer 杯套 v2：杯子程式
+// 板子：Seeed XIAO ESP32-C3 ＋ MPU6050（加速度計）＋ WS2812B 燈
+// --------------------------------------------------------------
+// 每個杯子只要改「CUP_ID」那一行：
+//   0 = Do  粉紅杯   1 = Mi  萊姆杯   2 = Sol 黃杯
+//   3 = La  紅杯     4 = 高Do 藍杯
+//
+// 接著 USB 時，可以在序列埠監控視窗（115200）輸入：
+//   t  假裝碰杯一次（測試用）
+//   +  門檻調高（比較不敏感）
+//   -  門檻調低（比較敏感）
+// 門檻會記在板子裡，拔電也不會不見。
+
+#include &lt;Wire.h&gt;
+#include &lt;WiFi.h&gt;
+#include &lt;esp_now.h&gt;
+#include &lt;esp_wifi.h&gt;
+#include &lt;Preferences.h&gt;
+#include &lt;Adafruit_NeoPixel.h&gt;
+
+const int CUP_ID = 0;        // ★ 每個杯子改這裡：0、1、2、3、4
+
+const uint8_t RGB[][3] = {{255, 95, 162}, {201, 238, 76}, {255, 201, 60}, {232, 64, 28}, {46, 81, 196}};
+const char* NOTE[] = {"Do", "Mi", "Sol", "La", "Do+"};
+
+const int LED_PIN = D2;      // WS2812B 的 DIN 接 D2
+const int LED_COUNT = 1;     // 用燈條的話，改成燈的顆數
+const int CHANNEL = 1;       // 所有杯子和接收端都用同一個頻道
+const int MPU = 0x68;        // MPU6050 的位址（AD0 腳空著就是 0x68）
+
+Adafruit_NeoPixel led(LED_COUNT, LED_PIN, NEO_GRB + NEO_KHZ800);
+Preferences prefs;
+
+uint8_t BROADCAST[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+struct Msg { uint8_t cup; uint32_t seq; };
+uint32_t seq = 0;
+uint32_t lastHit = 0;
+uint32_t lastRead = 0;
+float threshold = 1.2;       // 碰杯門檻（g）：數字越大越不敏感
+bool mpuOK = false;
+
+void setColor(uint8_t r, uint8_t g, uint8_t b) {
+  for (int i = 0; i &lt; LED_COUNT; i++) led.setPixelColor(i, led.Color(r, g, b));
+  led.show();
+}
+void idle() {  // 平常微微亮著杯子的顏色
+  setColor(RGB[CUP_ID][0] / 8, RGB[CUP_ID][1] / 8, RGB[CUP_ID][2] / 8);
+}
+
+bool mpuBegin() {
+  Wire.begin();                                   // XIAO ESP32-C3：SDA = D4、SCL = D5
+  Wire.beginTransmission(MPU);
+  Wire.write(0x6B); Wire.write(0x00);             // 叫醒 MPU6050
+  if (Wire.endTransmission() != 0) return false;
+  Wire.beginTransmission(MPU);
+  Wire.write(0x1C); Wire.write(0x10);             // 量測範圍 ±8g
+  Wire.endTransmission();
+  return true;
+}
+
+bool readG(float &amp;g) {                            // 讀出目前受力有幾個 g
+  Wire.beginTransmission(MPU);
+  Wire.write(0x3B);
+  if (Wire.endTransmission(false) != 0) return false;
+  if (Wire.requestFrom(MPU, 6) != 6) return false;
+  int16_t x = (Wire.read() &lt;&lt; 8) | Wire.read();
+  int16_t y = (Wire.read() &lt;&lt; 8) | Wire.read();
+  int16_t z = (Wire.read() &lt;&lt; 8) | Wire.read();
+  float fx = x / 4096.0, fy = y / 4096.0, fz = z / 4096.0;   // ±8g 時 4096 = 1g
+  g = sqrtf(fx * fx + fy * fy + fz * fz);
+  return true;
+}
+
+void sendClink(float impact) {
+  Msg m = {(uint8_t)CUP_ID, ++seq};
+  esp_now_send(BROADCAST, (uint8_t *)&amp;m, sizeof(m));
+  delay(4);
+  esp_now_send(BROADCAST, (uint8_t *)&amp;m, sizeof(m));   // 同一筆送兩次，現場訊號亂也比較不會漏
+  setColor(255, 255, 255);                             // 白光閃一下
+  delay(80);
+  setColor(RGB[CUP_ID][0], RGB[CUP_ID][1], RGB[CUP_ID][2]);
+  delay(250);
+  idle();
+  Serial.printf("CLINK sent  cup %d (%s)  #%lu  impact %.2fg\n", CUP_ID, NOTE[CUP_ID], (unsigned long)seq, impact);
+}
+
+void setup() {
+  Serial.begin(115200);
+  led.begin();
+  led.setBrightness(120);
+  prefs.begin("clink", false);
+  threshold = prefs.getFloat("th", 1.2);
+
+  mpuOK = mpuBegin();
+
+  WiFi.mode(WIFI_STA);
+  esp_wifi_set_channel(CHANNEL, WIFI_SECOND_CHAN_NONE);
+  if (esp_now_init() != ESP_OK) {
+    setColor(255, 0, 0);                             // 紅燈＝無線啟動失敗
+    while (true) delay(1000);
+  }
+  esp_now_peer_info_t peer = {};
+  memcpy(peer.peer_addr, BROADCAST, 6);
+  peer.channel = CHANNEL;
+  peer.encrypt = false;
+  esp_now_add_peer(&amp;peer);
+
+  idle();
+  delay(1500);
+  Serial.printf("Clink Buzzer cup %d (%s) ready. threshold %.1fg\n", CUP_ID, NOTE[CUP_ID], threshold);
+  if (!mpuOK) Serial.println("找不到 MPU6050：檢查 SDA→D4、SCL→D5、VCC→3V3、GND→GND。還是可以輸入 t 測試。");
+}
+
+void loop() {
+  while (Serial.available()) {
+    char c = Serial.read();
+    if (c == 't') sendClink(0);
+    if (c == '+' || c == '-') {
+      threshold += (c == '+') ? 0.1 : -0.1;
+      if (threshold &lt; 0.3) threshold = 0.3;
+      prefs.putFloat("th", threshold);
+      Serial.printf("threshold %.1fg\n", threshold);
+    }
+  }
+
+  if (!mpuOK || millis() - lastRead &lt; 2) return;   // 每 2 毫秒讀一次
+  lastRead = millis();
+  float g;
+  if (!readG(g)) return;
+  float impact = fabsf(g - 1.0f);                  // 扣掉地心引力
+  if (impact &gt; 0.4f &amp;&amp; impact &lt;= threshold &amp;&amp; millis() - lastHit &gt; 350) {
+    Serial.printf("shake %.2fg (not enough)\n", impact);   // 調門檻時看這個
+  }
+  if (impact &gt; threshold &amp;&amp; millis() - lastHit &gt; 350) {
+    lastHit = millis();
+    sendClink(impact);
+  }
+}
+</pre></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：上傳杯子程式"><div><p class="st">按「上傳」（左上角的 → 箭頭）</p><p class="sd">下面出現 <code class="in">Hard resetting</code> 就是好了。</p>
+<details class="help"><summary>出現紅色錯誤？</summary><p>寫著 <code class="in">Adafruit_NeoPixel.h: No such file</code>：回第 2 部分裝燈的函式庫。其他錯誤：把最後幾行複製下來貼給 Claude。</p></details></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：序列埠測試"><div><p class="st">打開序列埠監控視窗，輸入 <code class="in">t</code> 按 Enter</p><p class="sd">右上角放大鏡圖示 → 右下角速度選 <b>115200</b>。看到 <code class="in">CLINK sent cup 0 (Do)</code> 就成功了。現在還沒接感測器，會先看到「找不到 MPU6050」，這是正常的。</p></div></div>
+<p class="cheer">板子和程式都沒問題，可以開始焊了！</p>
+</div>
+</details>
+
+<details class="part" data-part="4">
+<summary><span class="pn disp" style="background:#E8401C;color:#141318">4</span><span><h2>焊接接線</h2><p class="meta">約 40 分鐘 · 每個杯套做一次</p></span><span class="chev">›</span></summary>
+<div class="body">
+<div class="fig"><svg viewBox="0 0 560 300" aria-label="綁帶攤平後的接線示意：左邊是主板加感測器，燈在主板上方，右邊是電池，中間開關；電池的兩條線沿著綁帶繞到對面的主板">
+<rect x="10" y="40" width="540" height="200" fill="#F3EEE4" stroke="#141318" stroke-width="4"/>
+<rect x="128" y="104" width="24" height="20" fill="#E8401C" stroke="#141318" stroke-width="3"/>
+<rect x="90" y="136" width="100" height="64" fill="#C9EE4C" stroke="#141318" stroke-width="4"/>
+<rect x="370" y="136" width="100" height="64" fill="#FFC93C" stroke="#141318" stroke-width="4"/>
+<circle cx="280" cy="176" r="13" fill="#141318"/>
+<path d="M140 124 L140 136" stroke="#F28C28" stroke-width="5" fill="none"/>
+<path d="M370 162 L293 172" stroke="#E8401C" stroke-width="5" fill="none"/><path d="M267 172 L190 162" stroke="#E8401C" stroke-width="5" fill="none"/>
+<path d="M370 190 L190 190" stroke="#141318" stroke-width="5" fill="none"/>
+<g font-family="Noto Sans TC, sans-serif" font-weight="900" font-size="17" fill="#141318">
+<text x="160" y="120">燈 → D2（朝外）</text><text x="80" y="226">主板＋MPU6050</text><text x="402" y="226">電池</text><text x="258" y="156">開關</text>
+<text x="12" y="28" font-family="Space Mono, monospace" font-size="15">綁帶攤平（上緣）</text><text x="12" y="285" font-family="Space Mono, monospace" font-size="15">綁帶下緣 · 杯底不包</text>
+</g>
+</svg><p>綁帶攤平後的樣子。主板盒和電池盒在杯子的正對面，電線沿綁帶繞過去；小杯子多出來的線捲起來塞進電池盒。</p></div>
+<table class="t">
+<tr><th>元件腳位</th><th>接到 XIAO</th><th>線色</th></tr>
+<tr><td>MPU6050 VCC</td><td>3V3</td><td><span class="wire" style="background:#E8401C"></span></td></tr>
+<tr><td>MPU6050 GND</td><td>GND</td><td><span class="wire" style="background:#141318"></span></td></tr>
+<tr><td>MPU6050 SDA</td><td>D4</td><td><span class="wire" style="background:#3E9B4F"></span></td></tr>
+<tr><td>MPU6050 SCL</td><td>D5</td><td><span class="wire" style="background:#2E51C4"></span></td></tr>
+<tr><td>WS2812B DIN</td><td>D2</td><td><span class="wire" style="background:#F28C28"></span></td></tr>
+<tr><td>WS2812B VDD／GND</td><td>3V3／GND</td><td><span class="wire" style="background:#E8401C"></span></td></tr>
+<tr><td>電池 ＋（紅）→ 開關 →</td><td>背面 BAT+</td><td><span class="wire" style="background:#E8401C"></span></td></tr>
+<tr><td>電池 －（黑）</td><td>背面 BAT−</td><td><span class="wire" style="background:#141318"></span></td></tr>
+</table>
+<div class="warn"><b>電池安全：</b>焊電池時一次只剝一條線，另一條用膠帶包著，正負極碰到會短路發燙。電池不要刺破、不要彎折；發現鼓起來就不要再用。</div>
+<div class="step"><input type="checkbox" aria-label="完成：剪線"><div><p class="st">先剪好線</p><p class="sd">燈的 3 條：各 4 公分。MPU6050 的 4 條：各 4 公分。電池的 2 條：各 17 公分（大杯也繞得到對面）。兩端剝 3mm、先上一點錫。</p></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：焊 MPU6050"><div><p class="st">焊 MPU6050 的 4 條線</p><p class="sd">照上表接到 XIAO 的 3V3、GND、D4、D5。焊好後用雙面泡棉膠把 MPU6050 疊在 XIAO 背面，兩塊變成一小塊。</p></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：焊燈"><div><p class="st">焊燈的 3 條線</p><p class="sd">燈上的小箭頭要指<b>離開</b> DIN 的方向。DIN 接 D2，VDD 接 3V3，GND 接 GND。</p></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：插 USB 測試"><div><p class="st">先不接電池，插 USB 測一次</p><p class="sd">燈會微微亮粉紅色。打開序列埠監控視窗，拿起板子用力甩一下：看到 <code class="in">CLINK sent</code> 就成功。沒有「找不到 MPU6050」的字了。</p>
+<details class="help"><summary>還是找不到 MPU6050？</summary><p>最常見是 SDA、SCL 接反：把 D4、D5 兩條對調再試。再檢查 VCC 是不是接在 3V3（不是 5V）。</p></details></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：焊電池和開關"><div><p class="st">最後焊電池和開關</p><p class="sd">XIAO 背面有兩個小焊點寫著 BAT+、BAT−。紅線先接開關，開關另一腳接 BAT+；黑線接 BAT−。每個焊點套上熱縮套管。</p>
+<details class="help"><summary>電池怎麼充電？</summary><p>插 USB-C 就會充。注意<b>開關要在「開」</b>，不然電接不到電池。</p></details></div></div>
+<p class="cheer">最難的部分做完了！</p>
+</div>
+</details>
+
+<details class="part" data-part="5">
+<summary><span class="pn disp" style="background:#2E51C4;color:#F3EEE4">5</span><span><h2>做綁帶杯套</h2><p class="meta">約 30 分鐘＋列印約 1 小時 · 大小杯都能用</p></span><span class="chev">›</span></summary>
+<div class="body">
+<div class="fig"><img src="guide-v2/strap_cup.png" alt="杯子下半部繞著一條粉紅色綁帶，杯底沒有包住；綁帶左右兩側各套著一個零件盒，萊姆色的放主板，黃色的放電池" width="1200" height="1000"><p>一條綁帶繞杯身一圈，兩個零件盒套在帶子上，滑到杯子的正對面。</p></div>
+<div class="step"><input type="checkbox" aria-label="完成：剪綁帶"><div><p class="st">剪一條魔鬼氈綁帶，約 33 公分</p><p class="sd">買「背對背魔鬼氈綁帶」（一面毛、一面勾，寬 25mm）。33 公分可以繞到直徑 90mm 的杯子，小杯子就多重疊一點。兩端剪圓角比較不會翹。</p></div></div>
+<div class="fig"><img src="guide-v2/pods.png" alt="兩個萊姆色的 3D 列印小盒子，上方開口，底部有一條讓綁帶穿過的扁平通道" width="1200" height="700"><p>兩個零件盒：底下的扁通道讓綁帶穿過，上面放零件。</p></div>
+<div class="step"><input type="checkbox" aria-label="完成：印零件盒"><div><p class="st">印兩個零件盒</p><p class="sd">安裝免費的 <a href="https://openscad.org/downloads.html" target="_blank" rel="noopener">OpenSCAD</a> → <kbd>File</kbd> → <kbd>New</kbd>，貼上下面的模型程式 → 按 <kbd>F6</kbd> → <kbd>File</kbd> → <kbd>Export</kbd> → <kbd>Export as STL</kbd>。PLA 或 TPU 都可以，不用支撐，約 10g。</p>
+<div class="copyrow"><button class="cbtn" data-copy="codeScad">複製模型程式</button></div>
+<pre id="codeScad">// Clink Buzzer 綁帶杯套 v2（OpenSCAD）
+// 一條綁帶繞杯身一圈，杯底完全不包。兩個零件盒套在綁帶上、可以滑動。
+// 預設：綁帶用市售「背對背魔鬼氈綁帶」（寬 25mm），這裡只印兩個零件盒。
+// 想連綁帶一起印（TPU、像錶帶一樣扣孔）：把 make_strap 改成 true。
+//   注意：綁帶約 32 公分長，要大台的列印平台（或斜放）。
+// 改完數字按 F6，再 File → Export → Export as STL。
+
+make_strap = false;  // ★ true = 連綁帶一起印
+strap_w    = 25;     // ★ 綁帶寬度（魔鬼氈買幾 mm 就填幾 mm）
+strap_t    = make_strap ? 1.8 : 3;   // 綁帶厚度（魔鬼氈兩面黏起來約 3mm）
+
+// 零件盒內部尺寸 [長（沿著綁帶）, 寬, 高]
+board_box   = [26, 24, 9];   // XIAO + MPU6050 + 燈
+battery_box = [40, 28, 7];   // 3.7V 300–400mAh 扁電池 + 開關 + 多的電線
+wall = 1.6;
+gap  = 0.6;                  // 盒子的綁帶通道比綁帶大多少（太緊滑不動就加大）
+
+// 以下只有 make_strap = true 才用到
+min_d     = 55;    // 最細的杯子直徑
+max_d     = 90;    // 最粗的杯子直徑
+hole_step = 6;     // 孔距
+hole_d    = 4.2;
+peg_d     = 3.8;
+peg_h     = 3.5;
+
+$fn = 48;
+peg_x   = 14;
+first_h = peg_x + PI * min_d;
+last_h  = peg_x + PI * max_d;
+strap_l = last_h + 22;
+
+// 零件盒：底下是綁帶通道（可以滑動），上面是放零件的盒子，上方開口
+module box(inner) {
+  L = inner[0] + 2 * wall;
+  W = max(inner[1], strap_w + gap) + 2 * wall;
+  ch = strap_t + gap;
+  difference() {
+    cube([L, W, wall + ch + wall + inner[2]]);
+    translate([-1, (W - strap_w - gap) / 2, wall]) cube([L + 2, strap_w + gap, ch]);
+    translate([wall, (W - inner[1]) / 2, wall + ch + wall]) cube([inner[0], inner[1], inner[2] + 1]);
+  }
+}
+
+// TPU 綁帶：尾端的孔扣在頭端的兩根凸柱上
+module strap() {
+  difference() {
+    union() {
+      cube([strap_l, strap_w, strap_t]);
+      for (y = [strap_w / 3, 2 * strap_w / 3])
+        translate([peg_x, y, 0]) cylinder(h = strap_t + peg_h, d = peg_d);
+    }
+    for (x = [first_h : hole_step : last_h], y = [strap_w / 3, 2 * strap_w / 3])
+      translate([x, y, -1]) cylinder(h = strap_t + 2, d = hole_d);
+  }
+}
+
+// 束環：扣好後套住多出來的尾巴
+module keeper() {
+  difference() {
+    cube([8, strap_w + gap + 2 * wall, 2 * strap_t + gap + 2 * wall]);
+    translate([-1, wall, wall]) cube([10, strap_w + gap, 2 * strap_t + gap]);
+  }
+}
+
+box(board_box);
+translate([40, 0, 0]) box(battery_box);
+if (make_strap) {
+  translate([0, 50, 0]) strap();
+  translate([100, 0, 0]) rotate([0, -90, 0]) keeper();
+}
+</pre>
+<details class="help"><summary>沒有印表機？</summary><p>先用兩個小紙盒或膠盒代替：底部割一條 26mm 寬的縫讓綁帶穿過。等測試都沒問題、展出前再印。</p></details></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：裝零件"><div><p class="st">把零件放進盒子</p><p class="sd">主板＋MPU6050＋燈放進小盒（燈朝外）；電池、開關和多的電線放進大盒。用一點熱熔膠或泡棉膠固定，不要讓它們在盒子裡晃。</p></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：套上杯子"><div><p class="st">綁帶穿過兩個盒子，繞杯子一圈黏好</p><p class="sd">綁帶貼在杯子<b>下半部</b>、下緣離杯底約 0.5 公分，杯底完全不包。拉緊一點再黏，碰杯時才不會滑。</p></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：滑到正對面"><div><p class="st">把兩個盒子滑到杯子的正對面</p><p class="sd">從杯口往下看，主板盒和電池盒要在一直線上，重心才會在中間。換大杯或小杯時，重新繞好、再滑一次就好。</p></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：選配 TPU 綁帶"><div><p class="st">選配：連綁帶一起印</p><p class="sd">模型程式第一行改成 <code class="in">make_strap = true</code>，會多出一條像錶帶一樣扣孔的 TPU 綁帶（直徑 55–90mm 都能扣）。綁帶約 32 公分長，要大台的列印平台；放不下就繼續用魔鬼氈。</p></div></div>
+</div>
+</details>
+
+<details class="part" data-part="6">
+<summary><span class="pn disp" style="background:#FF5FA2">6</span><span><h2>做第二個杯子（Mi）</h2><p class="meta">跟前面一樣，只改一個數字</p></span><span class="chev">›</span></summary>
+<div class="body">
+<div class="step"><input type="checkbox" aria-label="完成：改 CUP_ID"><div><p class="st">程式裡的 <code class="in">CUP_ID = 0</code> 改成 <code class="in">CUP_ID = 1</code></p><p class="sd">旁邊有 ★ 記號，只改那個數字。上傳到第 2 塊 XIAO，燈會變萊姆色。</p>
+<details class="help"><summary>想做更多杯子？</summary><p>第 3 杯改 2（Sol 黃）、第 4 杯改 3（La 紅）、第 5 杯改 4（高 Do 藍）。</p></details></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：第二杯焊接和杯套"><div><p class="st">重複第 4、5 部分，做好第二個杯套</p></div></div>
+</div>
+</details>
+
+<details class="part" data-part="7">
+<summary><span class="pn disp" style="background:#C9EE4C">7</span><span><h2>做接收端</h2><p class="meta">約 5 分鐘 · 不用焊</p></span><span class="chev">›</span></summary>
+<div class="body">
+<div class="step"><input type="checkbox" aria-label="完成：上傳接收端程式"><div><p class="st">把第 3 塊 XIAO 接上電腦，上傳「接收端程式」</p><p class="sd">跟第 3 部分一樣選板子和連接埠，開新檔案貼上。這支不用改任何字。</p>
+<div class="copyrow"><button class="cbtn" data-copy="codeHub">複製接收端程式</button></div>
+<pre id="codeHub">// Clink Buzzer 杯套 v2：接收端程式（插在電腦上的那一塊 XIAO ESP32-C3）
+// --------------------------------------------------------------
+// 這一塊不用接任何東西，也不用改程式，直接上傳就好。
+// 它收到杯子的訊號後，透過 USB 傳給網頁：
+//   CLINK,0   ← 0 號杯子（Do）被碰了
+// 網頁會把 0.2 秒內一起響的杯子算成同一次乾杯。
+// 在序列埠監控視窗輸入 t，可以假裝 0 號和 1 號一起碰（測試網頁用）。
+
+#include &lt;WiFi.h&gt;
+#include &lt;esp_now.h&gt;
+#include &lt;esp_wifi.h&gt;
+
+const int CHANNEL = 1;       // 要和杯子程式的 CHANNEL 一樣
+
+struct Msg { uint8_t cup; uint32_t seq; };
+
+volatile int queueCup[16];
+volatile uint8_t qHead = 0, qTail = 0;
+uint32_t lastSeq[5] = {0, 0, 0, 0, 0};
+
+void push(int cup) {
+  uint8_t next = (qHead + 1) % 16;
+  if (next != qTail) { queueCup[qHead] = cup; qHead = next; }
+}
+
+#if ESP_ARDUINO_VERSION_MAJOR &gt;= 3
+void onRecv(const esp_now_recv_info_t *info, const uint8_t *data, int len) {
+#else
+void onRecv(const uint8_t *mac, const uint8_t *data, int len) {
+#endif
+  if (len != sizeof(Msg)) return;
+  Msg m;
+  memcpy(&amp;m, data, sizeof(m));
+  if (m.cup &gt; 4 || m.seq == lastSeq[m.cup]) return;   // 同一筆送兩次，只算一次
+  lastSeq[m.cup] = m.seq;
+  push(m.cup);
+}
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.mode(WIFI_STA);
+  esp_wifi_set_channel(CHANNEL, WIFI_SECOND_CHAN_NONE);
+  if (esp_now_init() != ESP_OK) {
+    while (true) { Serial.println("ESP-NOW error"); delay(1000); }
+  }
+  esp_now_register_recv_cb(onRecv);
+  delay(1500);
+  Serial.println("HUB,READY");
+}
+
+void loop() {
+  while (qTail != qHead) {
+    int cup = queueCup[qTail];
+    qTail = (qTail + 1) % 16;
+    Serial.printf("CLINK,%d\n", cup);
+  }
+  if (Serial.available() &amp;&amp; Serial.read() == 't') {
+    Serial.println("CLINK,0");
+    Serial.println("CLINK,1");
+  }
+}
+</pre></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：接收端測試"><div><p class="st">打開序列埠監控視窗，按下杯套開關，甩一下杯子</p><p class="sd">看到 <code class="in">CLINK,0</code> 就代表無線通了。</p></div></div>
+</div>
+</details>
+
+<details class="part" data-part="8">
+<summary><span class="pn disp" style="background:#FFC93C">8</span><span><h2>接上網頁，真的碰杯</h2><p class="meta">約 15 分鐘</p></span><span class="chev">›</span></summary>
+<div class="body">
+<div class="step"><input type="checkbox" aria-label="完成：關掉序列埠"><div><p class="st">關掉 Arduino IDE</p><p class="sd">它會霸佔連接埠，網頁就連不上。</p></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：打開網頁"><div><p class="st">用電腦版 <b>Chrome</b> 打開你的 Clink Buzzer 網頁 → 「直接玩碰杯音效」</p><a class="url" href="https://zt00zt.github.io/clink-buzzer/" target="_blank" rel="noopener">zt00zt.github.io/clink-buzzer</a><p class="sd">往下滑按「連接實體杯子」→ 選 usbmodem → 連線。Safari 不行。</p></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：碰杯"><div><p class="st">兩個人各拿一杯，輕輕碰一下杯口</p><p class="sd">網頁響出 Do + Mi 的和聲，唱盤多一個點，杯套的燈也會閃一下！</p></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：調門檻"><div><p class="st">調門檻</p><p class="sd">拿起杯子就響 → 杯子插 USB，在序列埠輸入 <code class="in">+</code> 調高；碰了沒反應 → 輸入 <code class="in">-</code> 調低。序列埠會顯示 <code class="in">shake 0.8g</code> 這類數字，門檻設在「碰杯」和「拿起來」的數字中間。</p></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：重心測試"><div><p class="st">重心測試：空杯放桌上，用手指輕推杯口</p><p class="sd">會晃但不會倒就過關。會倒的話，檢查兩個盒子是不是真的在正對面、綁帶有沒有綁在杯子下半部。</p></div></div>
+<p class="cheer">完成！你做出了會唱歌的杯子。拍一段碰杯影片給老師看吧。</p>
+</div>
+</details>
+
+</div>
+
+<footer class="foot">
+<p>參考價是 2026 年 12 月的網路價，實際以店家為準。碰杯門檻 1.2g、配對時間 0.2 秒都是起始值，要實測後再調整。</p>
+<p>不想焊接、想先測互動？可以先用 M5StickC 版的新手教學。</p>
+<button class="cbtn alt" id="reset">清除所有打勾</button>
+</footer>
+</div>
+
+<script>
+{
+const KEY='clink-guide-v2-ring';
+const boxes=[...document.querySelectorAll('.step input')];
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+boxes.forEach((b,i)=>{b.id='s'+i;b.checked=!!saved[i];b.addEventListener('change',()=>{saved[i]=b.checked;try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){};update(b)})});
+function update(changed){let n=0;boxes.forEach(b=>{b.closest('.step').classList.toggle('ok',b.checked);if(b.checked)n++});
+ document.getElementById('barI').style.width=(n/boxes.length*100)+'%';
+ document.getElementById('progT').textContent=n===boxes.length?'全部完成！乾杯！':`${n} / ${boxes.length} 完成`;
+ const parts=[...document.querySelectorAll('.part')];
+ parts.forEach(p=>{const bs=[...p.querySelectorAll('.step input')];p.classList.toggle('done',bs.length&&bs.every(x=>x.checked))});
+ if(changed){const p=changed.closest('.part');if(p.classList.contains('done')){p.open=false;const nx=parts[parts.indexOf(p)+1];if(nx){nx.open=true;setTimeout(()=>nx.scrollIntoView({behavior:'smooth',block:'start'}),150)}}}}
+update();
+const first=[...document.querySelectorAll('.part')].find(p=>!p.classList.contains('done'));
+document.querySelectorAll('.part').forEach(p=>p.open=p===first);
+document.querySelectorAll('[data-copy]').forEach(btn=>btn.addEventListener('click',async()=>{const el=document.getElementById(btn.dataset.copy);const old=btn.textContent;
+ try{await navigator.clipboard.writeText(el.textContent);btn.textContent='已複製！'}catch(e){const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='已選取，按 ⌘C 複製'}
+ setTimeout(()=>btn.textContent=old,1800)}));
+document.getElementById('reset').addEventListener('click',()=>{saved={};try{localStorage.removeItem(KEY)}catch(e){};boxes.forEach(b=>b.checked=false);update();document.querySelectorAll('.part').forEach((p,i)=>p.open=i===0)});
+}
+</script>
+</body>
+</html>
