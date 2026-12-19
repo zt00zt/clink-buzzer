@@ -132,11 +132,12 @@ table.t td.p{white-space:nowrap;font-weight:700;text-align:right}
 <table class="t buy">
 <tr><th>只要買一次</th><th>數量</th><th style="text-align:right">參考價</th></tr>
 <tr><td><b>XIAO ESP32-C3</b>（當接收端，不用接任何東西）</td><td>1</td><td class="p">NT$250–450</td></tr>
-<tr><td><b>USB-C 傳輸線</b>（能傳資料的）</td><td>1–2</td><td class="p">NT$100–200</td></tr>
+<tr><td><b>USB-C 傳輸線</b>（包裝寫「傳輸」「數據線」或 data 的，不是只能充電的線）</td><td>1–2</td><td class="p">NT$100–200</td></tr>
 <tr><td><b>30AWG 矽膠線</b>、焊錫、熱縮套管、雙面泡棉膠</td><td>各 1</td><td class="p">NT$150–300</td></tr>
 <tr><td><b>同款杯子</b>（杯身平滑的塑膠杯或玻璃杯，多買備用）</td><td>4–8</td><td class="p">NT$100–400</td></tr>
 <tr><td>烙鐵、三用電表、游標卡尺（系上能借就不用買）</td><td>—</td><td class="p">0–2,000</td></tr>
 </table>
+<div class="warn"><b>最常卡關的地方：USB-C 線一定要能「傳資料」。</b>很多線只能充電，插上電腦板子會亮，但電腦完全找不到它。不確定手邊的線行不行，直接買一條標明「傳輸／數據線」的 USB-C 線最省事。</div>
 <div class="step"><input type="checkbox" aria-label="完成：買杯套零件"><div><p class="st">買 2 份「每個杯套」的零件</p><p class="sd">網拍或電子材料行搜尋 <code class="in">XIAO ESP32C3</code>、<code class="in">GY-521</code>、<code class="in">402535 鋰電池</code>、<code class="in">WS2812B mini</code>。</p>
 <details class="help"><summary>卡住了？</summary><p>XIAO 要買「ESP32<b>C3</b>」這款，不是 S3 也不是 SAMD21（程式和腳位都不一樣）。MPU6050 買已經焊好排針或沒焊都可以，沒焊比較薄。</p></details></div></div>
 <div class="step"><input type="checkbox" aria-label="完成：買接收端和耗材"><div><p class="st">再買 1 塊 XIAO 當接收端，和線材耗材</p><p class="sd">接收端那塊只插在電腦上，不用焊。</p></div></div>
@@ -161,7 +162,7 @@ table.t td.p{white-space:nowrap;font-weight:700;text-align:right}
 <details class="part" data-part="3">
 <summary><span class="pn disp" style="background:#FFC93C">3</span><span><h2>先上傳程式（還不用焊）</h2><p class="meta">約 15 分鐘 · 先確認板子是好的</p></span><span class="chev">›</span></summary>
 <div class="body">
-<div class="step"><input type="checkbox" aria-label="完成：接上第一塊 XIAO"><div><p class="st">用 USB-C 線把第 1 塊 XIAO 接上電腦</p><p class="sd">上方下拉選單 → <kbd>Select other board and port…</kbd> → 板子搜尋 <code class="in">XIAO_ESP32C3</code> → 連接埠選有 <code class="in">usbmodem</code> 的 → <kbd>OK</kbd>。</p>
+<div class="step"><input type="checkbox" aria-label="完成：接上第一塊 XIAO"><div><p class="st">用 USB-C 線把第 1 塊 XIAO 接上電腦</p><p class="sd">一定要用能傳資料的線。上方下拉選單 → <kbd>Select other board and port…</kbd> → 板子搜尋 <code class="in">XIAO_ESP32C3</code> → 連接埠選有 <code class="in">usbmodem</code> 的 → <kbd>OK</kbd>。</p>
 <details class="help"><summary>找不到連接埠？</summary><p>1. 換一條線（很多線只能充電）。2. 按住板子上的 <b>B</b>（BOOT）小按鈕不放，再插上 USB，然後放開，連接埠就會出現。上傳完按一下 <b>R</b>（RESET）。</p></details></div></div>
 <div class="step"><input type="checkbox" aria-label="完成：貼上杯子程式"><div><p class="st">開新檔案，貼上「杯子程式」</p><p class="sd"><kbd>File</kbd> → <kbd>New Sketch</kbd> → 全部刪掉（<kbd>⌘A</kbd>）→ 按下面「複製杯子程式」→ 貼上（<kbd>⌘V</kbd>）。第一個杯子不用改任何字。</p>
 <div class="copyrow"><button class="cbtn" data-copy="codeCup">複製杯子程式</button></div>
