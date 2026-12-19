@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Clink Buzzer 杯套 v2 執行教學</title>
+<title>Clink Buzzer 綁帶杯套執行教學（v3 程式）</title>
 <meta name="claude:search" content="Clink Buzzer 綁帶杯套 v2 執行教學：XIAO ESP32-C3、MPU6050、WS2812B 與鋰電池，一步一步打勾完成；附接線圖、杯子與接收端程式、OpenSCAD 零件盒模型。綁帶可以調整，大小杯都能用。">
 <meta name="description" content="一步一步做出碰一下就響的綁帶杯套：買零件、接線、上傳程式、做綁帶、接上網頁。">
 <meta name="theme-color" content="#E8401C">
@@ -85,11 +85,12 @@ table.t td.p{white-space:nowrap;font-weight:700;text-align:right}
 
 <header class="top"><p class="disp" style="color:var(--redtxt);font-size:20px">CLINK BUZZER</p><a href="#parts">跳到步驟 ↓</a></header>
 <section class="hero">
-<p class="lab">杯套 v2 · 執行教學 · 綁帶杯套（不包杯底・大小杯都能用）</p>
+<p class="lab">綁帶杯套 · 執行教學 · v3 程式（2026.12.19 依技術審查更新）</p>
 <h1>一條綁帶，<br>讓杯子<em>碰一下就響</em></h1>
 <p class="hand" aria-hidden="true">clink!</p>
 <p>一次只做一步，做完就打勾。進度會存在這台裝置上，關掉再打開也不會不見。卡住了就點「卡住了？」。</p>
-<div class="pills"><span>8 個部分</span><span>約 1 天（含列印）</span><span>一杯約 NT$445–770</span></div>
+<div class="pills"><span>9 個部分</span><span>第一個杯套預留 2 天</span><span>一杯約 NT$445–770</span></div>
+<p class="warn"><b>v3 更新：</b>杯子和接收端程式換成 v3（不用 delay、分辨碰杯和放桌、接收端 60 毫秒配對）。第一個杯套當成工程驗證原型，做完先跑第 9 部分的雙杯驗證，通過才做第 3 到 5 杯。完整規格看 <a href="spec-v3.html">v3 規格與驗收</a>。</p>
 </section>
 <div class="prog" aria-live="polite"><div class="bar"><i id="barI"></i></div><p id="progT">0 / 0 完成</p></div>
 
@@ -110,7 +111,7 @@ table.t td.p{white-space:nowrap;font-weight:700;text-align:right}
 </g>
 </svg>
 </div>
-<p class="cap">兩個杯子碰到的瞬間會<b>同時</b>晃一下 → 各自用無線喊「我被碰了」→ 接收端轉給網頁 → 網頁看到兩杯在 0.2 秒內一起喊，就播出它們的和聲。</p>
+<p class="cap">兩個杯子碰到的瞬間會<b>同時</b>晃一下 → 各自用無線喊「我被碰了」→ 接收端轉給網頁 → 接收端看到兩杯在 60 毫秒內一起喊，就告訴網頁播出它們的和聲。v3 還會看撞擊方向：從杯底往上撞（放上桌）不算。</p>
 
 <div id="parts">
 
@@ -166,17 +167,25 @@ table.t td.p{white-space:nowrap;font-weight:700;text-align:right}
 <details class="help"><summary>找不到連接埠？</summary><p>1. 換一條線（很多線只能充電）。2. 按住板子上的 <b>B</b>（BOOT）小按鈕不放，再插上 USB，然後放開，連接埠就會出現。上傳完按一下 <b>R</b>（RESET）。</p></details></div></div>
 <div class="step"><input type="checkbox" aria-label="完成：貼上杯子程式"><div><p class="st">開新檔案，貼上「杯子程式」</p><p class="sd"><kbd>File</kbd> → <kbd>New Sketch</kbd> → 全部刪掉（<kbd>⌘A</kbd>，Windows 是 <kbd>Ctrl+A</kbd>）→ 按下面「複製杯子程式」→ 貼上（<kbd>⌘V</kbd>／<kbd>Ctrl+V</kbd>）。第一個杯子不用改任何字。</p>
 <div class="copyrow"><button class="cbtn" data-copy="codeCup">複製杯子程式</button></div>
-<pre id="codeCup">// Clink Buzzer 杯套 v2：杯子程式
+<pre id="codeCup">// Clink Buzzer 杯套 v3：杯子程式（依技術審查修正）
 // 板子：Seeed XIAO ESP32-C3 ＋ MPU6050（加速度計）＋ WS2812B 燈
 // --------------------------------------------------------------
+// v3 改了什麼：
+//   1. 完全不用 delay()：感測、無線、燈號各自用 millis() 計時，連續碰杯不會漏。
+//   2. 分辨「碰杯」和「放桌」：碰杯是從側面撞（杯身水平方向），
+//      放到桌上是從底部撞（沿著杯子的直立方向）。側向比例太低就不送。
+//   3. 送出衝擊強度和側向比例，接收端用 60 毫秒配對（v2 是網頁 0.2 秒）。
+//   4. 序列埠輸入 l 開始／停止記錄，每個事件印一行 CSV，拿來算辨識率。
+//
 // 每個杯子只要改「CUP_ID」那一行：
 //   0 = Do  粉紅杯   1 = Mi  萊姆杯   2 = Sol 黃杯
 //   3 = La  紅杯     4 = 高Do 藍杯
 //
-// 接著 USB 時，可以在序列埠監控視窗（115200）輸入：
+// 序列埠監控視窗（115200）可以輸入：
 //   t  假裝碰杯一次（測試用）
-//   +  門檻調高（比較不敏感）
-//   -  門檻調低（比較敏感）
+//   +  -  衝擊門檻調高／調低（每次 0.1g）
+//   ]  [  側向門檻調高／調低（每次 0.05）
+//   l  開始／停止 CSV 記錄
 // 門檻會記在板子裡，拔電也不會不見。
 
 #include &lt;Wire.h&gt;
@@ -192,117 +201,166 @@ const uint8_t RGB[][3] = {{255, 95, 162}, {201, 238, 76}, {255, 201, 60}, {232, 
 const char* NOTE[] = {"Do", "Mi", "Sol", "La", "Do+"};
 
 const int LED_PIN = D2;      // WS2812B 的 DIN 接 D2
-const int LED_COUNT = 1;     // 用燈條的話，改成燈的顆數
+const int LED_COUNT = 1;
 const int CHANNEL = 1;       // 所有杯子和接收端都用同一個頻道
-const int MPU = 0x68;        // MPU6050 的位址（AD0 腳空著就是 0x68）
+const int MPU = 0x68;
+
+const uint32_t READ_MS = 2;      // 每 2ms 讀一次（約 500 次／秒）
+const uint32_t PEAK_MS = 12;     // 超過門檻後再看 12ms，抓最大的那一下
+const uint32_t REFRACT_MS = 300; // 一次碰杯後 0.3 秒內不重複觸發
+const uint32_t RESEND_MS = 4;    // 同一筆隔 4ms 再送一次
+
+float clampf(float v, float lo, float hi) { return v &lt; lo ? lo : (v &gt; hi ? hi : v); }
 
 Adafruit_NeoPixel led(LED_COUNT, LED_PIN, NEO_GRB + NEO_KHZ800);
 Preferences prefs;
 
 uint8_t BROADCAST[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
-struct Msg { uint8_t cup; uint32_t seq; };
-uint32_t seq = 0;
-uint32_t lastHit = 0;
-uint32_t lastRead = 0;
-float threshold = 1.2;       // 碰杯門檻（g）：數字越大越不敏感
-bool mpuOK = false;
+struct Msg { uint8_t cup; uint32_t seq; uint8_t peak10; uint8_t lat100; };
+
+float threshold = 1.2;       // 衝擊門檻（g）
+float latMin = 0.55;         // 側向比例門檻（0～1）：越大越不會把放桌算進去
+bool mpuOK = false, logging = false;
+
+// 重力方向（平常慢慢更新），用來知道哪個方向是「杯子直立」
+float gx = 0, gy = 0, gz = 1;
+
+// 狀態
+uint32_t seq = 0, lastRead = 0, lastHit = 0;
+bool peaking = false; uint32_t peakStart = 0;
+float pkMag = 0, pkX = 0, pkY = 0, pkZ = 0;
+bool resendDue = false; uint32_t resendAt = 0; Msg pending;
+int ledPhase = 0; uint32_t ledAt = 0;   // 0 平常 1 白光 2 杯色
 
 void setColor(uint8_t r, uint8_t g, uint8_t b) {
   for (int i = 0; i &lt; LED_COUNT; i++) led.setPixelColor(i, led.Color(r, g, b));
   led.show();
 }
-void idle() {  // 平常微微亮著杯子的顏色
-  setColor(RGB[CUP_ID][0] / 8, RGB[CUP_ID][1] / 8, RGB[CUP_ID][2] / 8);
-}
+void idle() { setColor(RGB[CUP_ID][0] / 8, RGB[CUP_ID][1] / 8, RGB[CUP_ID][2] / 8); }
 
 bool mpuBegin() {
-  Wire.begin();                                   // XIAO ESP32-C3：SDA = D4、SCL = D5
-  Wire.beginTransmission(MPU);
-  Wire.write(0x6B); Wire.write(0x00);             // 叫醒 MPU6050
+  Wire.begin();                                   // SDA = D4、SCL = D5
+  Wire.setClock(400000);
+  Wire.beginTransmission(MPU); Wire.write(0x6B); Wire.write(0x00);
   if (Wire.endTransmission() != 0) return false;
-  Wire.beginTransmission(MPU);
-  Wire.write(0x1C); Wire.write(0x10);             // 量測範圍 ±8g
-  Wire.endTransmission();
+  Wire.beginTransmission(MPU); Wire.write(0x1C); Wire.write(0x10); Wire.endTransmission();  // ±8g
+  Wire.beginTransmission(MPU); Wire.write(0x1A); Wire.write(0x01); Wire.endTransmission();  // 內建濾波 184Hz
   return true;
 }
 
-bool readG(float &amp;g) {                            // 讀出目前受力有幾個 g
-  Wire.beginTransmission(MPU);
-  Wire.write(0x3B);
+bool readXYZ(float &amp;x, float &amp;y, float &amp;z) {
+  Wire.beginTransmission(MPU); Wire.write(0x3B);
   if (Wire.endTransmission(false) != 0) return false;
   if (Wire.requestFrom(MPU, 6) != 6) return false;
-  int16_t x = (Wire.read() &lt;&lt; 8) | Wire.read();
-  int16_t y = (Wire.read() &lt;&lt; 8) | Wire.read();
-  int16_t z = (Wire.read() &lt;&lt; 8) | Wire.read();
-  float fx = x / 4096.0, fy = y / 4096.0, fz = z / 4096.0;   // ±8g 時 4096 = 1g
-  g = sqrtf(fx * fx + fy * fy + fz * fz);
+  int16_t rx = (Wire.read() &lt;&lt; 8) | Wire.read();
+  int16_t ry = (Wire.read() &lt;&lt; 8) | Wire.read();
+  int16_t rz = (Wire.read() &lt;&lt; 8) | Wire.read();
+  x = rx / 4096.0; y = ry / 4096.0; z = rz / 4096.0;   // ±8g 時 4096 = 1g
   return true;
 }
 
-void sendClink(float impact) {
-  Msg m = {(uint8_t)CUP_ID, ++seq};
-  esp_now_send(BROADCAST, (uint8_t *)&amp;m, sizeof(m));
-  delay(4);
-  esp_now_send(BROADCAST, (uint8_t *)&amp;m, sizeof(m));   // 同一筆送兩次，現場訊號亂也比較不會漏
-  setColor(255, 255, 255);                             // 白光閃一下
-  delay(80);
-  setColor(RGB[CUP_ID][0], RGB[CUP_ID][1], RGB[CUP_ID][2]);
-  delay(250);
-  idle();
-  Serial.printf("CLINK sent  cup %d (%s)  #%lu  impact %.2fg\n", CUP_ID, NOTE[CUP_ID], (unsigned long)seq, impact);
+void startFlash() { setColor(255, 255, 255); ledPhase = 1; ledAt = millis(); }
+
+void updateLed() {                                 // 燈號自己計時，不卡住感測
+  if (ledPhase == 1 &amp;&amp; millis() - ledAt &gt; 80) { setColor(RGB[CUP_ID][0], RGB[CUP_ID][1], RGB[CUP_ID][2]); ledPhase = 2; ledAt = millis(); }
+  else if (ledPhase == 2 &amp;&amp; millis() - ledAt &gt; 250) { idle(); ledPhase = 0; }
+}
+
+void sendClink(float peak, float lat) {
+  pending = {(uint8_t)CUP_ID, ++seq, (uint8_t)clampf(peak * 10, 0, 255), (uint8_t)clampf(lat * 100, 0, 100)};
+  esp_now_send(BROADCAST, (uint8_t *)&amp;pending, sizeof(pending));
+  resendDue = true; resendAt = millis() + RESEND_MS;   // 第二次交給 loop 送
+  startFlash();
+}
+
+void logEvent(float peak, float lat, const char* decision) {
+  if (logging) Serial.printf("EV,%lu,%d,%.2f,%.2f,%s\n", (unsigned long)millis(), CUP_ID, peak, lat, decision);
+  else Serial.printf("%s  cup %d (%s)  peak %.2fg  side %.2f\n", decision, CUP_ID, NOTE[CUP_ID], peak, lat);
+}
+
+void finishPeak() {
+  peaking = false;
+  lastHit = millis();
+  // 側向比例：衝擊方向和「杯子直立方向」垂直的部分占多少
+  float gn = sqrtf(gx * gx + gy * gy + gz * gz); if (gn &lt; 0.1) gn = 1;
+  float ux = gx / gn, uy = gy / gn, uz = gz / gn;
+  float along = pkX * ux + pkY * uy + pkZ * uz;
+  float lat = sqrtf(fmaxf(0, pkMag * pkMag - along * along)) / fmaxf(pkMag, 0.01);
+  if (lat &gt;= latMin) { sendClink(pkMag, lat); logEvent(pkMag, lat, "CLINK"); }
+  else logEvent(pkMag, lat, "VERTICAL");          // 多半是放到桌上，不送
+}
+
+void handleSerial() {
+  while (Serial.available()) {
+    char c = Serial.read();
+    if (c == 't') { sendClink(threshold + 0.5, 1.0); logEvent(threshold + 0.5, 1.0, "TEST"); }
+    if (c == '+' || c == '-') {
+      threshold = clampf(threshold + ((c == '+') ? 0.1f : -0.1f), 0.3f, 6.0f);
+      prefs.putFloat("th", threshold); Serial.printf("threshold %.1fg\n", threshold);
+    }
+    if (c == ']' || c == '[') {
+      latMin = clampf(latMin + ((c == ']') ? 0.05f : -0.05f), 0.0f, 0.95f);
+      prefs.putFloat("lat", latMin); Serial.printf("side threshold %.2f\n", latMin);
+    }
+    if (c == 'l') {
+      logging = !logging;
+      if (logging) Serial.println("type,ms,cup,peak_g,side,decision");
+      else Serial.println("log off");
+    }
+  }
 }
 
 void setup() {
   Serial.begin(115200);
-  led.begin();
-  led.setBrightness(120);
+  led.begin(); led.setBrightness(120);
   prefs.begin("clink", false);
   threshold = prefs.getFloat("th", 1.2);
+  latMin = prefs.getFloat("lat", 0.55);
 
   mpuOK = mpuBegin();
+  if (mpuOK) { float x, y, z; if (readXYZ(x, y, z)) { gx = x; gy = y; gz = z; } }
 
   WiFi.mode(WIFI_STA);
   esp_wifi_set_channel(CHANNEL, WIFI_SECOND_CHAN_NONE);
-  if (esp_now_init() != ESP_OK) {
-    setColor(255, 0, 0);                             // 紅燈＝無線啟動失敗
-    while (true) delay(1000);
-  }
+  if (esp_now_init() != ESP_OK) { setColor(255, 0, 0); while (true) delay(1000); }   // 紅燈＝無線啟動失敗
   esp_now_peer_info_t peer = {};
   memcpy(peer.peer_addr, BROADCAST, 6);
-  peer.channel = CHANNEL;
-  peer.encrypt = false;
+  peer.channel = CHANNEL; peer.encrypt = false;
   esp_now_add_peer(&amp;peer);
 
   idle();
-  delay(1500);
-  Serial.printf("Clink Buzzer cup %d (%s) ready. threshold %.1fg\n", CUP_ID, NOTE[CUP_ID], threshold);
+  Serial.printf("Clink Buzzer v3 cup %d (%s) ready. threshold %.1fg  side %.2f\n", CUP_ID, NOTE[CUP_ID], threshold, latMin);
   if (!mpuOK) Serial.println("找不到 MPU6050：檢查 SDA→D4、SCL→D5、VCC→3V3、GND→GND。還是可以輸入 t 測試。");
 }
 
 void loop() {
-  while (Serial.available()) {
-    char c = Serial.read();
-    if (c == 't') sendClink(0);
-    if (c == '+' || c == '-') {
-      threshold += (c == '+') ? 0.1 : -0.1;
-      if (threshold &lt; 0.3) threshold = 0.3;
-      if (threshold &gt; 6.0) threshold = 6.0;   // 量測上限 8g，太高會永遠不響
-      prefs.putFloat("th", threshold);
-      Serial.printf("threshold %.1fg\n", threshold);
-    }
+  handleSerial();
+  updateLed();
+  if (resendDue &amp;&amp; (int32_t)(millis() - resendAt) &gt;= 0) {   // 同一筆再送一次
+    esp_now_send(BROADCAST, (uint8_t *)&amp;pending, sizeof(pending));
+    resendDue = false;
   }
 
-  if (!mpuOK || millis() - lastRead &lt; 2) return;   // 每 2 毫秒讀一次
+  if (!mpuOK || millis() - lastRead &lt; READ_MS) return;
   lastRead = millis();
-  float g;
-  if (!readG(g)) return;
-  float impact = fabsf(g - 1.0f);                  // 扣掉地心引力
-  if (impact &gt; 0.4f &amp;&amp; impact &lt;= threshold &amp;&amp; millis() - lastHit &gt; 350) {
-    Serial.printf("shake %.2fg (not enough)\n", impact);   // 調門檻時看這個
+  float x, y, z;
+  if (!readXYZ(x, y, z)) return;
+
+  float dx = x - gx, dy = y - gy, dz = z - gz;     // 扣掉重力，剩下的是晃動和撞擊
+  float mag = sqrtf(dx * dx + dy * dy + dz * dz);
+
+  if (mag &lt; 0.08f) {                               // 很安靜時，慢慢更新重力方向
+    gx += (x - gx) * 0.02f; gy += (y - gy) * 0.02f; gz += (z - gz) * 0.02f;
   }
-  if (impact &gt; threshold &amp;&amp; millis() - lastHit &gt; 350) {
-    lastHit = millis();
-    sendClink(impact);
+
+  if (peaking) {
+    if (mag &gt; pkMag) { pkMag = mag; pkX = dx; pkY = dy; pkZ = dz; }
+    if (millis() - peakStart &gt;= PEAK_MS) finishPeak();
+    return;
+  }
+  if (mag &gt; threshold &amp;&amp; millis() - lastHit &gt; REFRACT_MS) {
+    peaking = true; peakStart = millis();
+    pkMag = mag; pkX = dx; pkY = dy; pkZ = dz;
   }
 }
 </pre></div></div>
@@ -461,66 +519,80 @@ if (make_strap) {
 <div class="body">
 <div class="step"><input type="checkbox" aria-label="完成：上傳接收端程式"><div><p class="st">把第 3 塊 XIAO 接上電腦，上傳「接收端程式」</p><p class="sd">先接上附的天線，再跟第 3 部分一樣選板子和連接埠，開新檔案貼上。這支不用改任何字。</p>
 <div class="copyrow"><button class="cbtn" data-copy="codeHub">複製接收端程式</button></div>
-<pre id="codeHub">// Clink Buzzer 杯套 v2：接收端程式（插在電腦上的那一塊 XIAO ESP32-C3）
+<pre id="codeHub">// Clink Buzzer 杯套 v3：接收端程式（插在電腦上的那一塊 XIAO ESP32-C3）
 // --------------------------------------------------------------
-// 這一塊只要接上附的天線，不用接其他東西，也不用改程式，直接上傳就好。
-// 它收到杯子的訊號後，透過 USB 傳給網頁：
-//   CLINK,0   ← 0 號杯子（Do）被碰了
-// 網頁會把 0.2 秒內一起響的杯子算成同一次乾杯。
-// 在序列埠監控視窗輸入 t，可以假裝 0 號和 1 號一起碰（測試網頁用）。
+// 接上天線就好，不用改程式。v3 由接收端自己配對：
+//   收到第一個杯子後等 60 毫秒，這段時間內收到的其他杯子算同一次碰杯。
+// 透過 USB 傳給網頁的格式：
+//   PAIR,0,2      ← 0 號和 2 號一起碰（Do＋Sol）
+//   SOLO,3        ← 只有 3 號響，沒有配對（網頁只輕輕響一聲，不錄進唱盤）
+//   EV,cup,peak,side,ms  ← 每個收到的事件，做驗證記錄用
+//   HUB,OK        ← 每 2 秒一次，網頁用來確認接收端還活著
+// 序列埠監控視窗輸入 t：假裝 0 號和 1 號一起碰。
 
 #include &lt;WiFi.h&gt;
 #include &lt;esp_now.h&gt;
 #include &lt;esp_wifi.h&gt;
 
-const int CHANNEL = 1;       // 要和杯子程式的 CHANNEL 一樣
+const int CHANNEL = 1;           // 要和杯子程式一樣
+const uint32_t PAIR_MS = 60;     // 配對時間窗
 
-struct Msg { uint8_t cup; uint32_t seq; };
+struct Msg { uint8_t cup; uint32_t seq; uint8_t peak10; uint8_t lat100; };
+struct Ev { uint8_t cup, peak10, lat100; uint32_t ms; };
 
-volatile int queueCup[16];
+volatile Ev q[32];
 volatile uint8_t qHead = 0, qTail = 0;
 uint32_t lastSeq[5] = {0, 0, 0, 0, 0};
 
-void push(int cup) {
-  uint8_t next = (qHead + 1) % 16;
-  if (next != qTail) { queueCup[qHead] = cup; qHead = next; }
-}
+bool grpOpen = false; uint32_t openAt = 0; bool inGroup[5];
+uint32_t lastBeat = 0;
 
 #if ESP_ARDUINO_VERSION_MAJOR &gt;= 3
 void onRecv(const esp_now_recv_info_t *info, const uint8_t *data, int len) {
 #else
 void onRecv(const uint8_t *mac, const uint8_t *data, int len) {
 #endif
-  if (len != sizeof(Msg)) return;
   Msg m;
-  memcpy(&amp;m, data, sizeof(m));
+  if (len == sizeof(Msg)) memcpy(&amp;m, data, sizeof(m));
+  else if (len &gt;= 8) { memcpy(&amp;m, data, 8); m.peak10 = 0; m.lat100 = 100; }   // v2 杯子也收
+  else return;
   if (m.cup &gt; 4 || m.seq == lastSeq[m.cup]) return;   // 同一筆送兩次，只算一次
   lastSeq[m.cup] = m.seq;
-  push(m.cup);
+  uint8_t next = (qHead + 1) % 32;
+  if (next == qTail) return;
+  q[qHead].cup = m.cup; q[qHead].peak10 = m.peak10; q[qHead].lat100 = m.lat100; q[qHead].ms = millis();
+  qHead = next;
+}
+
+void closeGroup() {
+  int n = 0; String out = "";
+  for (int i = 0; i &lt; 5; i++) if (inGroup[i]) { out += ","; out += i; n++; }
+  String line = (n &gt;= 2) ? "PAIR" : "SOLO";
+  line += out;
+  Serial.println(line);
+  grpOpen = false;
 }
 
 void setup() {
   Serial.begin(115200);
   WiFi.mode(WIFI_STA);
   esp_wifi_set_channel(CHANNEL, WIFI_SECOND_CHAN_NONE);
-  if (esp_now_init() != ESP_OK) {
-    while (true) { Serial.println("ESP-NOW error"); delay(1000); }
-  }
+  if (esp_now_init() != ESP_OK) { while (true) { Serial.println("ESP-NOW error"); delay(1000); } }
   esp_now_register_recv_cb(onRecv);
-  delay(1500);
-  Serial.println("HUB,READY");
+  Serial.println("HUB,READY,v3");
 }
 
 void loop() {
   while (qTail != qHead) {
-    int cup = queueCup[qTail];
-    qTail = (qTail + 1) % 16;
-    Serial.printf("CLINK,%d\n", cup);
+    Ev e; e.cup = q[qTail].cup; e.peak10 = q[qTail].peak10; e.lat100 = q[qTail].lat100; e.ms = q[qTail].ms;
+    qTail = (qTail + 1) % 32;
+    Serial.printf("EV,%d,%.1f,%.2f,%lu\n", e.cup, e.peak10 / 10.0, e.lat100 / 100.0, (unsigned long)e.ms);
+    if (!grpOpen) { grpOpen = true; openAt = e.ms; for (int i = 0; i &lt; 5; i++) inGroup[i] = false; }
+    inGroup[e.cup] = true;
   }
-  if (Serial.available() &amp;&amp; Serial.read() == 't') {
-    Serial.println("CLINK,0");
-    Serial.println("CLINK,1");
-  }
+  if (grpOpen &amp;&amp; millis() - openAt &gt;= PAIR_MS) closeGroup();
+  if (millis() - lastBeat &gt;= 2000) { lastBeat = millis(); Serial.println("HUB,OK"); }
+  if (Serial.available() &amp;&amp; Serial.read() == 't') Serial.println("PAIR,0,1");
 }
 </pre></div></div>
 <div class="step"><input type="checkbox" aria-label="完成：接收端測試"><div><p class="st">打開序列埠監控視窗，按下杯套開關，甩一下杯子</p><p class="sd">看到 <code class="in">CLINK,0</code> 就代表無線通了。</p></div></div>
@@ -533,18 +605,29 @@ void loop() {
 <div class="step"><input type="checkbox" aria-label="完成：關掉序列埠"><div><p class="st">關掉 Arduino IDE</p><p class="sd">它會霸佔連接埠，網頁就連不上。</p></div></div>
 <div class="step"><input type="checkbox" aria-label="完成：打開網頁"><div><p class="st">用電腦版 <b>Chrome</b> 打開你的 Clink Buzzer 網頁 → 「直接玩碰杯音效」</p><a class="url" href="https://zt00zt.github.io/clink-buzzer/" target="_blank" rel="noopener">zt00zt.github.io/clink-buzzer</a><p class="sd">往下滑按「連接實體杯子」→ 選 usbmodem（Windows 選 COM 開頭的）→ 連線。Safari、Firefox 不行，要用 Chrome 或 Edge。</p></div></div>
 <div class="step"><input type="checkbox" aria-label="完成：碰杯"><div><p class="st">兩個人各拿一杯，輕輕碰一下杯口</p><p class="sd">網頁響出 Do + Mi 的和聲，唱盤多一個點，杯套的燈也會閃一下！</p></div></div>
-<div class="step"><input type="checkbox" aria-label="完成：調門檻"><div><p class="st">調門檻</p><p class="sd">重新打開 Arduino IDE，把杯子插 USB、選<b>杯子</b>的連接埠，打開序列埠監控視窗。拿起杯子就響 → 輸入 <code class="in">+</code> 調高；碰了沒反應 → 輸入 <code class="in">-</code> 調低。序列埠會顯示 <code class="in">shake 0.8g</code> 這類數字，門檻設在「碰杯」和「拿起來」的數字中間。調完關掉 IDE，回網頁再按一次「連接實體杯子」。</p></div></div>
-<div class="step"><input type="checkbox" aria-label="完成：裝水測試"><div><p class="st">裝水再測一次：空杯、半杯、滿杯</p><p class="sd">杯子裝了水變重，同樣力氣碰下去，杯套感覺到的晃動會變小，水也會吸掉一些震動。看序列埠的 <code class="in">shake</code> 數字：<b>門檻要用滿杯時碰杯的數字來設</b>，空杯和滿杯都要響才算過關。</p>
+<div class="step"><input type="checkbox" aria-label="完成：調門檻"><div><p class="st">調門檻</p><p class="sd">重新打開 Arduino IDE，把杯子插 USB、選<b>杯子</b>的連接埠，打開序列埠監控視窗。拿起杯子就響 → 輸入 <code class="in">+</code> 調高；碰了沒反應 → 輸入 <code class="in">-</code> 調低。序列埠會顯示 <code class="in">CLINK … peak 1.8g side 0.82</code> 或 <code class="in">VERTICAL … side 0.21</code>。放上桌一直被算成碰杯 → 輸入 <code class="in">]</code> 調高側向門檻；碰杯被當成 VERTICAL → 輸入 <code class="in">[</code> 調低。調完關掉 IDE，回網頁再按一次「連接實體杯子」。</p></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：裝水測試"><div><p class="st">裝水再測一次：空杯、半杯、滿杯</p><p class="sd">杯子裝了水變重，同樣力氣碰下去，杯套感覺到的晃動會變小，水也會吸掉一些震動。看序列埠的 <code class="in">peak</code> 數字：<b>門檻要用滿杯時碰杯的數字來設</b>，空杯和滿杯都要響才算過關。</p>
 <details class="help"><summary>滿杯碰了沒反應？</summary><p>1. 輸入 <code class="in">-</code> 把門檻調低，再用「拿起來、放下、喝一口」確認不會亂響。2. 綁帶往上移一點、拉緊，讓杯套和杯身貼緊（鬆鬆的綁帶會吸震）。3. 正式展出時，請大家碰杯口、不要碰杯身中段。</p></details></div></div>
 <div class="step"><input type="checkbox" aria-label="完成：重心測試"><div><p class="st">重心測試：空杯放桌上，用手指輕推杯口</p><p class="sd">會晃但不會倒就過關。會倒的話，檢查兩個盒子是不是真的在正對面、綁帶有沒有綁在杯子下半部。</p></div></div>
 <p class="cheer">完成！你做出了會唱歌的杯子。拍一段碰杯影片給老師看吧。</p>
 </div>
 </details>
 
+<details class="part" data-part="9">
+<summary><span class="pn disp" style="background:#2E51C4;color:#F3EEE4">9</span><span><h2>雙杯驗證（v3）</h2><p class="meta">3–5 天 · 通過才做五杯</p></span><span class="chev">›</span></summary>
+<div class="body">
+<div class="step"><input type="checkbox" aria-label="完成：防潑測試"><div><p class="st">防潑測試</p><p class="sd">電子盒蓋加矽膠墊圈、焊點全部熱縮。用 30ml 水淋電子盒 10 次、裝滿水晃 50 次，打開確認<b>盒內是乾的</b>。不過關就不能裝飲料上場。</p></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：開始記錄"><div><p class="st">開始記錄</p><p class="sd">杯子插 USB，序列埠輸入 <code class="in">l</code>，每個事件會印一行 <code class="in">EV,時間,杯號,衝擊,側向,判斷</code>。也可以在網頁勾「驗證模式」看接收端收到的事件。</p></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：390 次測試"><div><p class="st">照動作表測 390 次</p><p class="sd">空杯、半杯、滿杯各做：正常碰杯 30、輕碰 20、晃動走路 20、放上桌 20、兩人同時放桌 20、兩人同時舉杯喝一口 20。每一次在表格記「該不該響、有沒有響」。動作表在 <a href="spec-v3.html#detect">v3 規格</a>。</p></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：算辨識率"><div><p class="st">算出三個數字</p><p class="sd"><b>辨識率</b>（該響有響）≥ 95%、<b>誤觸率</b>（不該響卻響）&lt; 5%、漏判率＝100% − 辨識率。沒過就調門檻再測一輪。</p></div></div>
+<p class="cheer">雙杯過關！可以照第 1–6 部分再做 3 個杯子，湊滿五個音。</p>
+</div>
+</details>
+
 </div>
 
 <footer class="foot">
-<p>參考價是 2026 年 12 月的網路價，實際以店家為準。碰杯門檻 1.2g、配對時間 0.2 秒都是起始值，要用空杯和滿杯實測後再調整。</p>
+<p>參考價是 2026 年 12 月的網路價，實際以店家為準。碰杯門檻 1.2g、側向門檻 0.55、配對時間 60 毫秒都是起始值，要用空杯和滿杯實測後再調整。</p>
 <p>不想焊接、想先測互動？可以先用 <a href="guide.html">M5StickC 版的新手教學</a>。</p>
 <button class="cbtn alt" id="reset">清除所有打勾</button>
 </footer>

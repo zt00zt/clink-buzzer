@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clink Buzzer v3 規格與驗收</title>
+<meta name="description" content="依技術審查修正的 Clink Buzzer v3：碰杯辨識、聲音累積機制、時程、完整預算、安全與現場 SOP、正式展出前的驗收標準。">
+<meta name="theme-color" content="#E8401C">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+TC:wght@400;700;900&family=Space+Mono:wght@400;700&family=Caveat:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F3EEE4,#141318);--card:light-dark(#FBF7EF,#1F1E26);--ink:light-dark(#1C1B22,#F3EEE4);--soft:light-dark(#4A4650,#CFC9BE);--line:light-dark(#141318,#F3EEE4);--red:#E8401C;--redtxt:light-dark(#C8371A,#FF7A5C)}
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#F3EEE4;--card:#FBF7EF;--ink:#1C1B22;--soft:#4A4650;--line:#141318;--redtxt:#C8371A}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 'Noto Sans TC',Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:20px max(4vw,16px) 64px}
+h1,h2,h3,p{margin:0}
+a{color:var(--redtxt)}
+.disp{font-family:'Dela Gothic One',Arial,sans-serif;font-weight:400}
+.lab{font:700 13px/1.4 'Space Mono',monospace;letter-spacing:.06em;color:var(--redtxt)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #2E51C4;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.top a{font:700 14px 'Space Mono',monospace;text-decoration:none}
+.hero{display:grid;gap:14px;margin-bottom:22px;position:relative}
+.hero h1{font-size:clamp(34px,8.5vw,54px);font-weight:900;line-height:1.1;text-wrap:balance}
+.hero h1 em{font-style:normal;color:var(--redtxt)}
+.hero p{color:var(--soft)}
+.hand{font-family:Caveat,cursive;font-weight:700;font-size:34px;color:var(--redtxt);position:absolute;right:4px;top:28px;transform:rotate(-8deg)}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pills span{border:3px solid var(--line);padding:3px 12px;font:700 14px/1.6 'Space Mono',monospace}
+.prog{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;display:grid;gap:6px}
+.bar{height:16px;border:3px solid var(--line);background:var(--card)}
+.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .3s}
+.prog p{font-size:14px;color:var(--soft)}
+.map{background:#141318;border:3px solid #141318;margin:8px 0 10px}
+.map svg{display:block;width:100%;height:auto}
+.cap{font-size:15px;color:var(--soft);margin-bottom:26px}
+.part{border:3px solid var(--line);background:var(--card);margin-bottom:16px}
+.part>summary{list-style:none;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:16px 18px;cursor:pointer}
+.part>summary::-webkit-details-marker{display:none}
+.pn{width:54px;height:54px;display:grid;place-items:center;border:3px solid #141318;font-size:24px;color:#141318}
+.part h2{font-size:22px;font-weight:900;line-height:1.3}
+.part .meta{font-size:14px;color:var(--soft)}
+.chev{font:700 22px 'Space Mono',monospace;transition:transform .2s}
+.part[open] .chev{transform:rotate(90deg)}
+.part.done{opacity:.75}
+.body{padding:0 18px 18px;display:grid;gap:14px}
+.step{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;padding:14px;border:3px solid var(--line);background:var(--bg)}
+.step input{appearance:none;width:34px;height:34px;border:3px solid var(--line);background:var(--card);margin:2px 0 0;cursor:pointer;display:grid;place-items:center}
+.step input:checked{background:var(--red);border-color:var(--red)}
+.step input:checked::after{content:'';width:10px;height:18px;border:solid #FBF7EF;border-width:0 4px 4px 0;transform:translateY(-2px) rotate(45deg)}
+.step.ok .st{text-decoration:line-through;text-decoration-thickness:2px;opacity:.7}
+.st{font-weight:900;font-size:18px;line-height:1.45}
+.sd{color:var(--soft);font-size:16px;margin-top:4px}
+.sd b{color:var(--ink)}
+kbd,code.in{font:700 14px 'Space Mono',monospace;background:var(--card);border:2px solid var(--line);padding:0 6px;overflow-wrap:anywhere}
+details.help{margin-top:8px;font-size:15px}
+details.help summary{cursor:pointer;font-weight:700;color:var(--redtxt)}
+details.help p{margin-top:6px;color:var(--soft)}
+.copyrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.cbtn{min-height:44px;padding:8px 16px;border:3px solid #141318;background:var(--red);color:#FBF7EF;font-weight:900;text-decoration:none;display:inline-flex;align-items:center}
+.cbtn.alt{background:var(--card);color:var(--ink);border-color:var(--line)}
+pre{margin:8px 0 0;max-height:240px;overflow:auto;background:#141318;color:#F3EEE4;padding:12px;font:13px/1.5 'Space Mono',monospace;border:3px solid #141318}
+.url{display:block;font:700 14px 'Space Mono',monospace;word-break:break-all;background:var(--card);border:2px solid var(--line);padding:8px 10px;margin-top:6px}
+.cheer{text-align:center;font-weight:900;font-size:16px;color:var(--soft);padding:4px}
+.warn{border:3px solid #E8401C;background:light-dark(#FBE3DA,#3A1A14);padding:12px 14px;font-size:15px}
+.warn b{color:var(--redtxt)}
+.fig{background:var(--card);border:3px solid var(--line);padding:10px;display:grid;place-items:center;gap:6px}
+.fig svg{width:100%;max-width:560px;height:auto;display:block}.fig img{width:100%;max-width:420px;height:auto;display:block}
+.fig p{font-size:14px;color:var(--soft)}
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+table.t td,table.t th{padding:8px 6px;border-bottom:2px solid var(--line);text-align:left;vertical-align:top}
+table.t th{font:700 13px 'Space Mono',monospace}
+table.t td.p{white-space:nowrap;font-weight:700;text-align:right}
+.wire{display:inline-block;width:28px;height:8px;border:2px solid #141318;vertical-align:middle}
+@media(max-width:600px){table.buy tr:first-child{display:none}table.buy tr{display:grid;grid-template-columns:auto 1fr;gap:0 10px;border-bottom:2px solid var(--line);padding:8px 0}table.buy td{border:0;padding:2px 0}table.buy td:first-child{grid-column:1/-1}}
+.foot{margin-top:28px;display:grid;gap:10px;font-size:15px;color:var(--soft)}
+.foot button{justify-self:start}
+
+.sec{border:3px solid var(--line);background:var(--card);margin-bottom:18px;padding:18px;display:grid;gap:14px}
+.sec h2{font-size:24px;font-weight:900;line-height:1.3;display:flex;gap:12px;align-items:center}
+.sec h3{font-size:18px;font-weight:900}
+.sec ul,.sec ol{margin:0;padding-left:1.3em;display:grid;gap:4px}
+.sec p,.sec li{color:var(--soft)}
+.sec b{color:var(--ink)}
+.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:22px}
+.toc a{border:3px solid var(--line);padding:10px 12px;font-weight:900;text-decoration:none;color:var(--ink);background:var(--card)}
+.toc a span{display:block;font:700 12px 'Space Mono',monospace;color:var(--redtxt)}
+.cond{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.cond div{border:3px solid var(--line);padding:12px;background:var(--bg)}
+.cond div p:first-child{font:700 13px 'Space Mono',monospace;color:var(--redtxt)}
+.tag{display:inline-block;border:2px solid var(--line);padding:0 8px;font:700 12px/1.8 'Space Mono',monospace}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><p class="disp" style="color:var(--redtxt);font-size:20px">CLINK BUZZER</p><a href="index.html">← 回到網站</a></header>
+<section class="hero">
+<p class="lab">v3 · 依技術審查修正 · 2026.12.19</p>
+<h1>先證明<em>碰杯辨識得出來</em>，<br>再做成五杯</h1>
+<p class="hand" aria-hidden="true">v3!</p>
+<p>技術審查的結論是「具備進入原型驗證的條件，還不足以直接正式展出」。這頁整理 v3 怎麼回應：碰杯辨識、聲音累積、時程、預算、安全與現場流程，以及正式展出前要通過的驗收標準。</p>
+<div class="pills"><span>先做雙杯驗證</span><span>5 杯延後到驗收通過</span><span>測驗、戒指版暫緩</span></div>
+</section>
+
+<nav class="toc" aria-label="目錄">
+<a href="#detect"><span>01</span>碰杯辨識</a>
+<a href="#sound"><span>02</span>聲音累積</a>
+<a href="#time"><span>03</span>時程</a>
+<a href="#bom"><span>04</span>完整預算</a>
+<a href="#safe"><span>05</span>安全與 SOP</a>
+<a href="#accept"><span>06</span>驗收標準</a>
+</nav>
+
+<section class="sec" id="detect">
+<p class="lab">01 · 碰杯辨識 v3</p>
+<h2>同時晃一下，不等於碰杯</h2>
+<p>v2 只看「兩杯在 0.2 秒內都超過 1.2g」，兩個人同時把杯子放上桌也會被算成碰杯。v3 要三個條件都成立才算：</p>
+<div class="cond">
+<div><p>條件 1 · 衝擊</p><p><b>扣掉重力後超過門檻</b>（起始 1.2g，可用 <kbd>+</kbd> <kbd>-</kbd> 調）。12 毫秒內抓最大的那一下。</p></div>
+<div><p>條件 2 · 側向</p><p><b>撞擊方向要在杯身側面</b>。碰杯是兩杯側面相撞；放桌是從杯底往上撞。側向比例低於 0.55 就不送（可用 <kbd>]</kbd> <kbd>[</kbd> 調）。</p></div>
+<div><p>條件 3 · 同時</p><p><b>接收端 60 毫秒內收到兩個以上的杯子</b>才算一次碰杯。只有一杯響就輕輕「叮」一聲，不錄進唱盤。</p></div>
+</div>
+<h3>程式也一起修</h3>
+<ul>
+<li><b>不用 delay()</b>：感測、無線重送、燈號各自用 millis() 計時，連續快速碰杯不會漏。</li>
+<li><b>配對移到接收端</b>：用接收端收到的時間配對，比網頁再算一次準；網頁收到的是 <code class="in">PAIR,0,2</code>。</li>
+<li><b>網頁自動重連</b>：USB 拔掉再插回去，網頁會自己接上；6 秒沒收到接收端心跳就提醒。</li>
+</ul>
+<h3>雙杯驗證怎麼測</h3>
+<p>做好 2 個杯套後，杯子插 USB、序列埠輸入 <kbd>l</kbd>，每個事件會印一行 CSV（時間、杯號、衝擊、側向比例、判斷）。接收端在網頁打開「驗證模式」，也能看到每個事件。</p>
+<table class="t">
+<tr><th>動作</th><th>空杯</th><th>半杯</th><th>滿杯</th><th>應該</th></tr>
+<tr><td>正常碰杯</td><td>30 次</td><td>30 次</td><td>30 次</td><td>響</td></tr>
+<tr><td>輕碰</td><td>20</td><td>20</td><td>20</td><td>響</td></tr>
+<tr><td>單手晃動、走路</td><td>20</td><td>20</td><td>20</td><td>不響</td></tr>
+<tr><td>放上桌</td><td>20</td><td>20</td><td>20</td><td>不響</td></tr>
+<tr><td>兩人同時放桌</td><td>20</td><td>20</td><td>20</td><td>不響</td></tr>
+<tr><td>兩人同時舉杯、喝一口</td><td>20</td><td>20</td><td>20</td><td>不響</td></tr>
+</table>
+<p>合計 390 次。<b>辨識率</b>＝該響而且有響的比例；<b>誤觸率</b>＝不該響卻響的比例；<b>漏判率</b>＝100% − 辨識率。目標：辨識率 95% 以上、誤觸率 5% 以下，通過才做第 3 到 5 個杯套。</p>
+<p><a href="hardware/v3/cup_v3/cup_v3.ino">杯子程式 cup_v3.ino</a> · <a href="hardware/v3/hub_v3/hub_v3.ino">接收端程式 hub_v3.ino</a> · <a href="guide-v2.html">綁帶杯套教學</a></p>
+</section>
+
+<section class="sec" id="sound">
+<p class="lab">02 · 聲音累積機制</p>
+<h2>每一次碰杯，都在唱盤上留一圈</h2>
+<table class="t">
+<tr><th>問題</th><th>v3 的規則</th></tr>
+<tr><td>一次碰杯會產生什麼</td><td>一個「聲音事件」：哪幾杯（音的組合）＋在 8 秒唱盤上的位置。當下用正常音量響一次。</td></tr>
+<tr><td>聲音留多久</td><td>每轉一圈音量乘 0.8，約 10 圈（80 秒）後淡出。唱盤上聽到的是「最近一分多鐘」的互動。</td></tr>
+<tr><td>重複碰杯</td><td>同一組再碰一次，不新增事件，而是把那個聲音補回最大聲：常碰的組合會一直留著。</td></tr>
+<tr><td>太多人一起碰</td><td>唱盤最多 16 個事件，滿了就拿掉最小聲的；總音量經過壓縮器，不會越疊越大聲。</td></tr>
+<tr><td>什麼時候清空</td><td>沒人碰杯時自己慢慢淡掉；工作人員也可以按「清空唱盤」。</td></tr>
+<tr><td>最後留下什麼</td><td>每一次碰杯另存成整場紀錄（時間、組合、新的或重複），可下載 CSV，畫成整場聚會的「聲音時間軸」。</td></tr>
+</table>
+<p>核心命題：<b>碰杯原本是瞬間完成的社交動作；透過聲音紀錄與組合，讓短暫的互動留下可被聆聽的集體痕跡。</b></p>
+<h3>怎麼證明是「共同創作」</h3>
+<table class="t">
+<tr><th>層次</th><th>看什麼</th><th>從哪裡來</th></tr>
+<tr><td>互動發生</td><td>碰杯次數</td><td>整場紀錄</td></tr>
+<tr><td>社交形成</td><td>每個杯子碰過幾個不同的杯子</td><td>整場紀錄＋現場觀察</td></tr>
+<tr><td>共同創作</td><td>出現過的音的組合數、重複組合比例</td><td>整場紀錄＋訪談</td></tr>
+</table>
+<p>另外做兩個比較：一般杯子 vs Clink Buzzer；隨機發杯套 vs 依測驗發杯套。測驗沒有帶來明顯差異，就取消測驗。五聲音階的雙音、三音組合會先做試聽，請 5–8 人評分悅耳度和辨識度。</p>
+</section>
+
+<section class="sec" id="time">
+<p class="lab">03 · 時程</p>
+<h2>19–28 個工作天，從 12/21 起算</h2>
+<table class="t">
+<tr><th>階段</th><th>工期</th><th>驗收內容</th></tr>
+<tr><td>零件採購</td><td>2–4 天</td><td>規格、庫存確認，含備品</td></tr>
+<tr><td>網頁聲音原型</td><td>1–2 天</td><td>五個音色＋累積機制（已完成 v3）</td></tr>
+<tr><td>單杯硬體</td><td>2 天</td><td>感測、燈號、無線正常（第一個是工程驗證原型）</td></tr>
+<tr><td>雙杯驗證</td><td>3–5 天</td><td>390 次測試，辨識率 ≥95%、誤觸 &lt;5%</td></tr>
+<tr><td>五杯擴充</td><td>3–5 天</td><td>五杯同時運作、500 次事件測試</td></tr>
+<tr><td>系統整合除錯</td><td>3–5 天</td><td>斷線重連、4 小時連續運作</td></tr>
+<tr><td>現場模擬</td><td>2 天</td><td>真人測試、SOP 演練</td></tr>
+<tr><td>緩衝</td><td>3 天</td><td>故障與重做</td></tr>
+</table>
+<p>雙杯驗證沒通過，就不進五杯；入場測驗和最佳夥伴推薦排在五杯穩定之後。實際日期依人力和展期 <span class="tag">[展期待定]</span> 調整。</p>
+</section>
+
+<section class="sec" id="bom">
+<p class="lab">04 · 完整預算</p>
+<h2>從電子零件，到展出要用的一切</h2>
+<table class="t">
+<tr><th>類別</th><th>內容</th><th>估價（NT$）</th></tr>
+<tr><td><b>硬體製作</b></td><td>5 個杯套（每個 445–770）＋1 塊接收端 XIAO</td><td class="p">2,475–4,300</td></tr>
+<tr><td><b>耗材</b></td><td>焊錫、熱縮套管、30AWG 矽膠線、矽膠墊圈、3D 列印失敗損耗</td><td class="p">300–600</td></tr>
+<tr><td><b>展出設備</b></td><td>主動式喇叭一對（系上能借就借）、音源線、延長線、指示牌與桌牌</td><td class="p">2,000–4,100</td></tr>
+<tr><td><b>運輸維護</b></td><td>收納箱、清潔用品、乾燥劑</td><td class="p">300–600</td></tr>
+<tr><td><b>備品</b></td><td>完整杯套 ×1、XIAO ×1、MPU6050 ×1、電池 ×2、耐摔杯 ×8、USB 線</td><td class="p">1,455–2,520</td></tr>
+<tr><td><b>合計</b></td><td>不含電腦（自備）</td><td class="p">6,530–12,120</td></tr>
+</table>
+<p>運輸、電力、展場施工、保險、清潔費是否由主辦方提供，要在報名時確認。價格是 2026.12 網路參考價。</p>
+</section>
+
+<section class="sec" id="safe">
+<p class="lab">05 · 安全與現場 SOP</p>
+<h2>杯子要能裝飲料，電子要碰不到水</h2>
+<ul>
+<li><b>密封電子盒</b>：主板盒、電池盒改 TPU 列印，蓋子加矽膠墊圈；焊點全部熱縮，線從盒側出、不從上方出。</li>
+<li><b>綁帶可拆</b>：杯子拆下綁帶才清洗，電子模組標示「不可水洗」。</li>
+<li><b>防潑測試</b>：每個杯套用 30ml 水淋電子盒 10 次、滿杯晃 50 次，打開確認盒內是乾的；通過才上場。</li>
+<li><b>耐摔杯</b>：統一用 Tritan／PP 杯；有裂痕立刻停用換備品。</li>
+<li><b>只限室內</b>：第一版不做戶外，戶外版要另外做防雨、防曬、防潮測試。</li>
+<li><b>兩種參與方式</b>：自由模式直接拿杯碰杯；引導模式掃碼測驗找最佳夥伴。不想填問卷也能玩。</li>
+</ul>
+<h3>故障排除表</h3>
+<table class="t">
+<tr><th>狀況</th><th>先做這個</th></tr>
+<tr><td>杯套燈不亮</td><td>按一下開關；還是不亮就換電池或換備用杯套</td></tr>
+<tr><td>杯套亮紅燈</td><td>無線沒啟動：關掉再打開</td></tr>
+<tr><td>有閃燈但沒聲音</td><td>看網頁狀態：斷線就等自動重連，或拔插接收端</td></tr>
+<tr><td>一直誤響</td><td>接 USB 輸入 <kbd>+</kbd> 調高門檻，或 <kbd>]</kbd> 調高側向門檻</td></tr>
+<tr><td>喇叭沒聲音</td><td>檢查電源、音量、音源線；網頁點一下讓瀏覽器恢復播放</td></tr>
+<tr><td>硬體全部停擺</td><td>切到手動模式：工作人員用鍵盤 1–5 播碰杯，作品不中斷</td></tr>
+</table>
+</section>
+
+<section class="sec" id="accept">
+<p class="lab">06 · 正式展出前的驗收標準</p>
+<h2>十項都過，才算可以展出</h2>
+<table class="t">
+<tr><th>項目</th><th>標準</th></tr>
+<tr><td>碰杯辨識率</td><td>≥ 95%</td></tr>
+<tr><td>非碰杯誤觸率</td><td>&lt; 5%</td></tr>
+<tr><td>五杯同時運作</td><td>能正常接收及配對</td></tr>
+<tr><td>無線傳輸</td><td>完成 500 次事件測試，記錄遺失率、重複率</td></tr>
+<tr><td>連續運作</td><td>至少 4 小時</td></tr>
+<tr><td>網頁重連</td><td>USB 斷線後自動恢復</td></tr>
+<tr><td>電池續航</td><td>撐完整個展出時段</td></tr>
+<tr><td>聲音輸出</td><td>多人操作時仍能分辨</td></tr>
+<tr><td>液體防護</td><td>完成防潑與清潔測試</td></tr>
+<tr><td>現場維護</td><td>工作人員能照 SOP 排除基本故障</td></tr>
+</table>
+<p>這些是工程驗收目標，不是目前已達成的成果；實際數值依展場規模調整。</p>
+</section>
+
+<footer class="foot"><p>Clink Buzzer · 杯影交織的瞬時聲景 · zt · NCKU Technology &amp; Arts · 2026</p></footer>
+</div>
+</body>
+</html>
