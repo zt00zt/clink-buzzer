@@ -12,6 +12,7 @@
    PICTURE simple drawings of the stick, the cup and the signal path · COLOUR Clink Buzzer paper/ink + cup colours
    TYPE Noto Sans TC + Dela Gothic One numbers + Space Mono code · LAYOUT one column, one part open at a time */
 :root{color-scheme:light dark;--bg:light-dark(#F3EEE4,#141318);--card:light-dark(#FBF7EF,#1F1E26);--ink:light-dark(#1C1B22,#F3EEE4);--soft:light-dark(#4A4650,#CFC9BE);--line:light-dark(#141318,#F3EEE4);--red:#E8401C;--redtxt:light-dark(#C8371A,#FF7A5C)}
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#F3EEE4;--card:#FBF7EF;--ink:#1C1B22;--soft:#4A4650;--line:#141318;--redtxt:#C8371A}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 'Noto Sans TC',Arial,sans-serif;overflow-x:clip}
 .wrap{max-width:720px;margin:0 auto;padding:20px max(4vw,16px) 64px}
@@ -176,6 +177,7 @@ table.buy td.p{white-space:nowrap;font-weight:700;text-align:right}
 #include &lt;M5StickCPlus2.h&gt;
 #include &lt;WiFi.h&gt;
 #include &lt;esp_now.h&gt;
+#include &lt;esp_wifi.h&gt;
 
 const int CUP_ID = 0;   // ★ 每個杯子改這裡：0、1、2、3、4
 
@@ -186,6 +188,8 @@ const int TONE_HZ[] = {523, 659, 784, 880, 1047};
 
 const float LEVELS[] = {0.6, 0.9, 1.2, 1.6, 2.0};  // 靈敏度（g）：數字越大越不敏感
 int level = 2;
+
+const int CHANNEL = 1;   // 所有杯子和接收端都用同一個頻道
 
 uint8_t BROADCAST[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
 struct Msg { uint8_t cup; uint32_t seq; };
@@ -213,6 +217,8 @@ void draw(bool flash) {
 void sendClink() {
   Msg m = {(uint8_t)CUP_ID, ++seq};
   esp_now_send(BROADCAST, (uint8_t *)&amp;m, sizeof(m));
+  delay(4);
+  esp_now_send(BROADCAST, (uint8_t *)&amp;m, sizeof(m));   // 同一筆送兩次，現場訊號亂也比較不會漏；接收端會去掉重複
   StickCP2.Speaker.tone(TONE_HZ[CUP_ID], 120);
   draw(true);
   delay(60);
@@ -228,6 +234,7 @@ void setup() {
   Serial.begin(115200);
 
   WiFi.mode(WIFI_STA);
+  esp_wifi_set_channel(CHANNEL, WIFI_SECOND_CHAN_NONE);
   if (esp_now_init() != ESP_OK) {
     StickCP2.Display.fillScreen(TFT_RED);
     StickCP2.Display.drawString(&quot;ESP-NOW error&quot;, 10, 60);
@@ -235,7 +242,7 @@ void setup() {
   }
   esp_now_peer_info_t peer = {};
   memcpy(peer.peer_addr, BROADCAST, 6);
-  peer.channel = 0;
+  peer.channel = CHANNEL;
   peer.encrypt = false;
   esp_now_add_peer(&amp;peer);
 
@@ -275,7 +282,7 @@ void loop() {
 <summary><span class="pn disp" style="background:#E8401C;color:#141318">4</span><span><h2>做第二個杯子（Mi）</h2><p class="meta">約 5 分鐘 · 跟剛剛一樣，只改一個數字</p></span><span class="chev">›</span></summary>
 <div class="body">
 <div class="step"><input type="checkbox" aria-label="完成：換第二個盒子"><div><p class="st">拔掉第 1 個，換第 2 個盒子接上電腦</p><p class="sd">連接埠名字可能會變，重新選一次。</p></div></div>
-<div class="step"><input type="checkbox" aria-label="完成：改成 1"><div><p class="st">把程式裡的 <code class="in">CUP_ID = 0</code> 改成 <code class="in">CUP_ID = 1</code></p><p class="sd">在第 18 行附近，旁邊有 ★ 記號。只改那個數字。</p></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：改成 1"><div><p class="st">把程式裡的 <code class="in">CUP_ID = 0</code> 改成 <code class="in">CUP_ID = 1</code></p><p class="sd">在第 19 行附近，旁邊有 ★ 記號。只改那個數字。</p></div></div>
 <div class="step"><input type="checkbox" aria-label="完成：上傳第二個"><div><p class="st">按上傳，看到萊姆色的「Mi」</p><p class="sd">按 B 鍵會嗶出比較高的音。</p>
 <details class="help"><summary>想做更多杯子？</summary><p>第 3 杯改成 2（Sol 黃）、第 4 杯改成 3（La 紅）、第 5 杯改成 4（高 Do 藍）。</p></details></div></div>
 </div>
@@ -292,11 +299,14 @@ void loop() {
 // 這一支不用改任何東西，直接上傳就好。
 // 它會收到每個杯子的「碰杯」訊號，再透過 USB 傳給網頁：
 //   CLINK,0   ← 0 號杯子（Do）被碰了
-// 網頁收到後，會把 0.12 秒內一起響的杯子算成同一次乾杯。
+// 網頁收到後，會把 0.2 秒內一起響的杯子算成同一次乾杯。
 
 #include &lt;M5StickCPlus2.h&gt;
 #include &lt;WiFi.h&gt;
 #include &lt;esp_now.h&gt;
+#include &lt;esp_wifi.h&gt;
+
+const int CHANNEL = 1;   // 要和杯子程式的 CHANNEL 一樣
 
 struct Msg { uint8_t cup; uint32_t seq; };
 
@@ -345,6 +355,7 @@ void setup() {
   Serial.begin(115200);
 
   WiFi.mode(WIFI_STA);
+  esp_wifi_set_channel(CHANNEL, WIFI_SECOND_CHAN_NONE);
   if (esp_now_init() != ESP_OK) {
     screen(&quot;ESP-NOW error&quot;);
     while (true) delay(1000);

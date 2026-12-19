@@ -16,6 +16,7 @@
    PICTURE five coloured cups that clink · COLOUR paper/ink + five cup colours
    TYPE Dela Gothic One + Noto Sans TC + Space Mono labels · LAYOUT one phone column, screens step through */
 :root{color-scheme:light dark;--bg:light-dark(#F3EEE4,#141318);--card:light-dark(#FBF7EF,#1F1E26);--ink:light-dark(#1C1B22,#F3EEE4);--soft:light-dark(#4A4650,#CFC9BE);--line:light-dark(#141318,#F3EEE4);--red:#E8401C;--redtxt:light-dark(#C8371A,#FF7A5C);--pink:#FF5FA2;--lime:#C9EE4C;--yellow:#FFC93C;--blue:#2E51C4}
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#F3EEE4;--card:#FBF7EF;--ink:#1C1B22;--soft:#4A4650;--line:#141318;--redtxt:#C8371A}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'Noto Sans TC',Arial,sans-serif;overflow-x:clip}
@@ -207,7 +208,7 @@ input[type=text]{font:inherit;font-size:16px;min-height:48px;padding:10px 12px;b
 </style>
 <section class="screen" id="s-lab" hidden>
 <div class="labhead"><p class="lab">音效測試 · SOUND TEST</p><h2>點兩個杯子，就是碰杯</h2>
-<p class="note">連續點 2～5 個杯子（間隔 0.6 秒內），就是大家一起乾杯。每次碰杯會錄進 8 秒一圈的唱盤，一圈圈疊上去。鍵盤也可以：1–5。</p></div>
+<p class="note">先點一個杯子，1.4 秒內再點其他杯子（2～5 個），就是大家一起乾杯。每次碰杯會錄進 8 秒一圈的唱盤，一圈圈疊上去。鍵盤也可以：1–5。</p></div>
 <div class="cups" id="cups"></div>
 <div class="disc">
 <svg viewBox="0 0 150 150" id="disc" aria-label="8 秒循環唱盤，點代表錄下的碰杯"></svg>
@@ -299,7 +300,7 @@ $('copy').addEventListener('click',async()=>{const c=CUPS[result.cup];const txt=
 $('again').addEventListener('click',()=>{ans.fill(null);qi=0;$('info').reset();renderQ();show('s-q')});
 
 /* ---------- sound lab ---------- */
-const LOOP=8;let t0=null,ev=[],up=[],upTimer=null,count=0;const pairs={};
+const LOOP=8,MAXEV=24;let t0=null,ev=[],up=[],upTimer=null,count=0;const pairs={};
 $('cups').innerHTML=CUPS.map((c,i)=>`<button class="cup disp${c.dk?' dk':''}" data-i="${i}" style="background:${c.c}" aria-label="${c.name} ${c.note}">${icon(i)}${c.note}<small>${i+1}</small></button>`).join('');
 const cupEls=[...document.querySelectorAll('.cup')];
 function raise(i){if(!audio())return;if(up.includes(i))return;up.push(i);cupEls[i].classList.add('up');clearTimeout(upTimer);
@@ -308,11 +309,11 @@ function raise(i){if(!audio())return;if(up.includes(i))return;up.push(i);cupEls[
 function drop(){up.forEach(i=>cupEls[i].classList.remove('up'));up=[]}
 function fire(){clearTimeout(upTimer);const g=up.slice().sort((a,b)=>a-b);drop();clinkGroup(g)}
 function clinkGroup(g){if(g.length<2)return;if(!audio())return;play(g,.5);g.forEach(i=>{const el=cupEls[i];el.classList.remove('hit');el.offsetWidth;el.classList.add('hit')});
- if(t0===null)t0=ctx.currentTime;const off=(ctx.currentTime-t0)%LOOP;ev.push({off,g,next:ctx.currentTime+LOOP});count++;
+ if(t0===null)t0=ctx.currentTime;const off=(ctx.currentTime-t0)%LOOP;ev.push({off,g,next:ctx.currentTime+LOOP});if(ev.length>MAXEV)ev.shift();count++;
  for(let a=0;a<g.length;a++)for(let b=a+1;b<g.length;b++){const k=CUPS[g[a]].note+'＋'+CUPS[g[b]].note;pairs[k]=(pairs[k]||0)+1}stats();dots()}
 function stats(){$('stN').textContent=count;const ks=Object.keys(pairs);$('stK').textContent=ks.length;$('stTop').textContent=ks.length?ks.sort((a,b)=>pairs[b]-pairs[a])[0]:'—'}
 function dots(){const R=58;let h=`<circle cx="75" cy="75" r="68" fill="#141318"/><circle cx="75" cy="75" r="44" fill="none" stroke="#4A4650" stroke-width="2"/><circle cx="75" cy="75" r="8" fill="#E8401C"/>`;
- ev.slice(-60).forEach((e,n)=>{const a=e.off/LOOP*Math.PI*2-Math.PI/2,r=R-(n%3)*9;h+=`<circle cx="${(75+Math.cos(a)*r).toFixed(1)}" cy="${(75+Math.sin(a)*r).toFixed(1)}" r="5" fill="${CUPS[e.g[0]].c}" stroke="#F3EEE4" stroke-width="1.5"/>`});
+ ev.forEach((e,n)=>{const a=e.off/LOOP*Math.PI*2-Math.PI/2,r=R-(n%3)*9;h+=`<circle cx="${(75+Math.cos(a)*r).toFixed(1)}" cy="${(75+Math.sin(a)*r).toFixed(1)}" r="5" fill="${CUPS[e.g[0]].c}" stroke="#F3EEE4" stroke-width="1.5"/>`});
  h+=`<line id="ph" x1="75" y1="75" x2="75" y2="9" stroke="#F3EEE4" stroke-width="3" stroke-linecap="round"/>`;$('disc').innerHTML=h}
 dots();
 $('cups').addEventListener('click',e=>{const b=e.target.closest('.cup');if(b)raise(+b.dataset.i)});
@@ -323,17 +324,22 @@ $('all5').addEventListener('click',()=>{if(!audio())return;clearTimeout(upTimer)
 $('clear').addEventListener('click',()=>{ev=[];t0=null;count=0;for(const k in pairs)delete pairs[k];stats();dots()});
 
 /* ---------- real cups via Web Serial ---------- */
-let hwPend=[],hwTimer=null,hwPort=null;
+const HW_WIN=200;let hwPend=[],hwTimer=null,hwPort=null,hwReader=null;
 function hwHit(cup){if(cup<0||cup>4)return;if(!hwPend.includes(cup))hwPend.push(cup);clearTimeout(hwTimer);hwTimer=setTimeout(()=>{const g=hwPend.sort((a,b)=>a-b);hwPend=[];
  if(g.length>=2)clinkGroup(g);else if(audio()){glass(CUPS[g[0]].f,ctx.currentTime+.01,.15);const el=cupEls[g[0]];el.classList.remove('hit');el.offsetWidth;el.classList.add('hit')}
- $('hwLog').textContent='收到：'+g.map(i=>CUPS[i].note).join(' + ')},120)}
+ $('hwLog').textContent='收到：'+g.map(i=>CUPS[i].note).join(' + ')},HW_WIN)}
+async function hwClose(){try{if(hwReader){await hwReader.cancel().catch(()=>{});hwReader.releaseLock()}}catch(e){}hwReader=null;try{if(hwPort)await hwPort.close()}catch(e){}hwPort=null;$('hwBtn').disabled=false}
 $('hwBtn').addEventListener('click',async()=>{audio();
  if(!('serial' in navigator)){$('hwStatus').textContent='這個瀏覽器不支援。請用電腦版 Chrome 或 Edge 打開這個網頁。';return}
- try{hwPort=await navigator.serial.requestPort();await hwPort.open({baudRate:115200})}catch(e){$('hwStatus').textContent='沒有連上：'+(e.message||e)+'（Arduino 的序列埠監控視窗要先關掉）';return}
+ await hwClose();
+ try{hwPort=await navigator.serial.requestPort();await hwPort.open({baudRate:115200})}catch(e){hwPort=null;$('hwStatus').textContent=e&&e.name==='NotFoundError'?'沒有選連接埠，再按一次試試。':'沒有連上：'+(e.message||e)+'（Arduino 的序列埠監控視窗要先關掉）';return}
  $('hwStatus').textContent='已連接，碰杯看看！';$('hwBtn').disabled=true;
- const dec=new TextDecoderStream();hwPort.readable.pipeTo(dec.writable).catch(()=>{});const rd=dec.readable.getReader();let buf='';
- try{while(true){const {value,done}=await rd.read();if(done)break;buf+=value;let k;while((k=buf.indexOf('\n'))>=0){const line=buf.slice(0,k).trim();buf=buf.slice(k+1);const m=line.match(/^CLINK,(\d)/);if(m)hwHit(+m[1]);else if(line==='HUB,READY')$('hwStatus').textContent='接收端已就緒，碰杯看看！'}}}
- catch(e){$('hwStatus').textContent='連線中斷了，重新整理網頁再連一次。'}finally{$('hwBtn').disabled=false}});
+ const dec=new TextDecoderStream();const closed=hwPort.readable.pipeTo(dec.writable).catch(()=>{});hwReader=dec.readable.getReader();let buf='';
+ try{while(true){const {value,done}=await hwReader.read();if(done)break;buf+=value;let k;while((k=buf.indexOf('\n'))>=0){const line=buf.slice(0,k).trim();buf=buf.slice(k+1);const m=line.match(/^CLINK,(\d)/);if(m)hwHit(+m[1]);else if(line==='HUB,READY')$('hwStatus').textContent='接收端已就緒，碰杯看看！'}}
+  $('hwStatus').textContent='連線結束了，再按一次「連接實體杯子」。'}
+ catch(e){$('hwStatus').textContent='連線中斷了（線鬆了或接收端重開），再按一次「連接實體杯子」。'}
+ finally{await hwClose();await closed}});
+if('serial' in navigator)navigator.serial.addEventListener('disconnect',e=>{if(hwPort&&e.target===hwPort){$('hwStatus').textContent='接收端被拔掉了，插回去後再按一次「連接實體杯子」。';hwClose()}});
 let labFrom='s-intro';
 function toLab(from){audio();labFrom=from;$('labBack').textContent=from==='s-res'?'回到結果':'回到表單';show('s-lab')}
 $('toLab').addEventListener('click',()=>toLab('s-intro'));$('toLab2').addEventListener('click',()=>toLab('s-res'));

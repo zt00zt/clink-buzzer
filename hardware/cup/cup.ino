@@ -14,6 +14,7 @@
 #include <M5StickCPlus2.h>
 #include <WiFi.h>
 #include <esp_now.h>
+#include <esp_wifi.h>
 
 const int CUP_ID = 0;   // ★ 每個杯子改這裡：0、1、2、3、4
 
@@ -24,6 +25,8 @@ const int TONE_HZ[] = {523, 659, 784, 880, 1047};
 
 const float LEVELS[] = {0.6, 0.9, 1.2, 1.6, 2.0};  // 靈敏度（g）：數字越大越不敏感
 int level = 2;
+
+const int CHANNEL = 1;   // 所有杯子和接收端都用同一個頻道
 
 uint8_t BROADCAST[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
 struct Msg { uint8_t cup; uint32_t seq; };
@@ -51,6 +54,8 @@ void draw(bool flash) {
 void sendClink() {
   Msg m = {(uint8_t)CUP_ID, ++seq};
   esp_now_send(BROADCAST, (uint8_t *)&m, sizeof(m));
+  delay(4);
+  esp_now_send(BROADCAST, (uint8_t *)&m, sizeof(m));   // 同一筆送兩次，現場訊號亂也比較不會漏；接收端會去掉重複
   StickCP2.Speaker.tone(TONE_HZ[CUP_ID], 120);
   draw(true);
   delay(60);
@@ -66,6 +71,7 @@ void setup() {
   Serial.begin(115200);
 
   WiFi.mode(WIFI_STA);
+  esp_wifi_set_channel(CHANNEL, WIFI_SECOND_CHAN_NONE);
   if (esp_now_init() != ESP_OK) {
     StickCP2.Display.fillScreen(TFT_RED);
     StickCP2.Display.drawString("ESP-NOW error", 10, 60);
@@ -73,7 +79,7 @@ void setup() {
   }
   esp_now_peer_info_t peer = {};
   memcpy(peer.peer_addr, BROADCAST, 6);
-  peer.channel = 0;
+  peer.channel = CHANNEL;
   peer.encrypt = false;
   esp_now_add_peer(&peer);
 

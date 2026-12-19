@@ -3,11 +3,14 @@
 // 這一支不用改任何東西，直接上傳就好。
 // 它會收到每個杯子的「碰杯」訊號，再透過 USB 傳給網頁：
 //   CLINK,0   ← 0 號杯子（Do）被碰了
-// 網頁收到後，會把 0.12 秒內一起響的杯子算成同一次乾杯。
+// 網頁收到後，會把 0.2 秒內一起響的杯子算成同一次乾杯。
 
 #include <M5StickCPlus2.h>
 #include <WiFi.h>
 #include <esp_now.h>
+#include <esp_wifi.h>
+
+const int CHANNEL = 1;   // 要和杯子程式的 CHANNEL 一樣
 
 struct Msg { uint8_t cup; uint32_t seq; };
 
@@ -56,6 +59,7 @@ void setup() {
   Serial.begin(115200);
 
   WiFi.mode(WIFI_STA);
+  esp_wifi_set_channel(CHANNEL, WIFI_SECOND_CHAN_NONE);
   if (esp_now_init() != ESP_OK) {
     screen("ESP-NOW error");
     while (true) delay(1000);
