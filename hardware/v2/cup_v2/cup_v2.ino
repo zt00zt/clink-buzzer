@@ -118,6 +118,7 @@ void loop() {
     if (c == '+' || c == '-') {
       threshold += (c == '+') ? 0.1 : -0.1;
       if (threshold < 0.3) threshold = 0.3;
+      if (threshold > 6.0) threshold = 6.0;   // 量測上限 8g，太高會永遠不響
       prefs.putFloat("th", threshold);
       Serial.printf("threshold %.1fg\n", threshold);
     }

@@ -99,7 +99,7 @@ table.t td.p{white-space:nowrap;font-weight:700;text-align:right}
 <g transform="rotate(-12 95 140)"><polygon points="40,50 150,50 136,210 54,210" fill="#FBF7EF" stroke="#F3EEE4" stroke-width="5"/><polygon points="46,140 144,140 136,210 54,210" fill="#FF5FA2" stroke="#141318" stroke-width="4"/><line x1="50" y1="150" x2="140" y2="150" stroke="#FFC93C" stroke-width="6" stroke-dasharray="10 6"/></g>
 <g transform="rotate(12 215 140)"><polygon points="160,50 270,50 256,210 174,210" fill="#FBF7EF" stroke="#F3EEE4" stroke-width="5"/><polygon points="166,140 264,140 256,210 174,210" fill="#C9EE4C" stroke="#141318" stroke-width="4"/><line x1="170" y1="150" x2="260" y2="150" stroke="#FFC93C" stroke-width="6" stroke-dasharray="10 6"/></g>
 <g stroke="#E8401C" stroke-width="5" stroke-linecap="round"><line x1="155" y1="38" x2="155" y2="14"/><line x1="138" y1="42" x2="126" y2="22"/><line x1="172" y1="42" x2="184" y2="22"/></g>
-<text x="96" y="248">杯子 0、1</text>
+<text x="82" y="248">Do 杯、Mi 杯</text>
 <g fill="none" stroke="#FFC93C" stroke-width="5" stroke-linecap="round"><path d="M300 120 q 12 -14 0 -28"/><path d="M318 132 q 22 -26 0 -52"/><path d="M336 144 q 32 -38 0 -76"/></g>
 <text x="284" y="180" fill="#FFC93C" font-size="15">ESP-NOW</text>
 <rect x="382" y="96" width="44" height="54" fill="#141318" stroke="#F3EEE4" stroke-width="3"/><rect x="394" y="84" width="20" height="14" fill="#CFC9BE"/><text x="370" y="200">接收端</text>
@@ -120,7 +120,7 @@ table.t td.p{white-space:nowrap;font-weight:700;text-align:right}
 <p class="lab">每個杯套</p>
 <table class="t buy">
 <tr><th>每個杯套</th><th>數量</th><th style="text-align:right">參考價</th></tr>
-<tr><td><b>Seeed XIAO ESP32-C3</b>（大拇指大的主板，有無線、能充鋰電池）</td><td>1</td><td class="p">NT$250–450</td></tr>
+<tr><td><b>Seeed XIAO ESP32-C3</b>（大拇指大的主板，有無線、能充鋰電池；<b>盒子裡附的小天線一定要留著</b>）</td><td>1</td><td class="p">NT$250–450</td></tr>
 <tr><td><b>MPU6050 加速度計</b>（藍色小板，常叫 GY-521）</td><td>1</td><td class="p">NT$60–100</td></tr>
 <tr><td><b>鋰聚合物電池</b> 3.7V 300–400mAh，<b>要有保護板</b>（例如 402535）</td><td>1</td><td class="p">NT$100–150</td></tr>
 <tr><td><b>迷你自鎖式按壓開關</b>（按一下開、再按一下關）</td><td>1</td><td class="p">NT$5–10</td></tr>
@@ -131,7 +131,7 @@ table.t td.p{white-space:nowrap;font-weight:700;text-align:right}
 <p class="lab">只要買一次</p>
 <table class="t buy">
 <tr><th>只要買一次</th><th>數量</th><th style="text-align:right">參考價</th></tr>
-<tr><td><b>XIAO ESP32-C3</b>（當接收端，不用接任何東西）</td><td>1</td><td class="p">NT$250–450</td></tr>
+<tr><td><b>XIAO ESP32-C3</b>（當接收端，只要接上附的天線）</td><td>1</td><td class="p">NT$250–450</td></tr>
 <tr><td><b>USB-C 傳輸線</b>（包裝寫「傳輸」「數據線」或 data 的，不是只能充電的線）</td><td>1–2</td><td class="p">NT$100–200</td></tr>
 <tr><td><b>30AWG 矽膠線</b>、焊錫、熱縮套管、雙面泡棉膠</td><td>各 1</td><td class="p">NT$150–300</td></tr>
 <tr><td><b>同款杯子</b>（杯身平滑的塑膠杯或玻璃杯，多買備用）</td><td>4–8</td><td class="p">NT$100–400</td></tr>
@@ -139,8 +139,8 @@ table.t td.p{white-space:nowrap;font-weight:700;text-align:right}
 </table>
 <div class="warn"><b>最常卡關的地方：USB-C 線一定要能「傳資料」。</b>很多線只能充電，插上電腦板子會亮，但電腦完全找不到它。不確定手邊的線行不行，直接買一條標明「傳輸／數據線」的 USB-C 線最省事。</div>
 <div class="step"><input type="checkbox" aria-label="完成：買杯套零件"><div><p class="st">買 2 份「每個杯套」的零件</p><p class="sd">網拍或電子材料行搜尋 <code class="in">XIAO ESP32C3</code>、<code class="in">GY-521</code>、<code class="in">402535 鋰電池</code>、<code class="in">WS2812B mini</code>。</p>
-<details class="help"><summary>卡住了？</summary><p>XIAO 要買「ESP32<b>C3</b>」這款，不是 S3 也不是 SAMD21（程式和腳位都不一樣）。MPU6050 買已經焊好排針或沒焊都可以，沒焊比較薄。</p></details></div></div>
-<div class="step"><input type="checkbox" aria-label="完成：買接收端和耗材"><div><p class="st">再買 1 塊 XIAO 當接收端，和線材耗材</p><p class="sd">接收端那塊只插在電腦上，不用焊。</p></div></div>
+<details class="help"><summary>卡住了？</summary><p>XIAO 要買「ESP32<b>C3</b>」這款，不是 S3 也不是 SAMD21（程式和腳位都不一樣）。MPU6050 買已經焊好排針或沒焊都可以，沒焊比較薄。XIAO ESP32-C3 板子上<b>沒有內建天線</b>，要靠盒子裡附的那片外接天線，買來先收好別弄丟。</p></details></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：買接收端和耗材"><div><p class="st">再買 1 塊 XIAO 當接收端，和線材耗材</p><p class="sd">接收端那塊只插在電腦上，不用焊，但一樣要接上附的天線。</p></div></div>
 <p class="cheer">價格是 2026 年 12 月的網路參考價，實際以店家為準。</p>
 </div>
 </details>
@@ -148,7 +148,7 @@ table.t td.p{white-space:nowrap;font-weight:700;text-align:right}
 <details class="part" data-part="2">
 <summary><span class="pn disp" style="background:#C9EE4C">2</span><span><h2>電腦準備</h2><p class="meta">約 30 分鐘 · 只要做一次</p></span><span class="chev">›</span></summary>
 <div class="body">
-<div class="step"><input type="checkbox" aria-label="完成：安裝 Arduino IDE"><div><p class="st">下載並安裝 Arduino IDE</p><p class="sd">到 <a href="https://www.arduino.cc/en/software" target="_blank" rel="noopener">arduino.cc/en/software</a> 下載你電腦的版本（Intel 晶片的 Mac 選 <b>macOS Intel</b>），裝好打開。</p>
+<div class="step"><input type="checkbox" aria-label="完成：安裝 Arduino IDE"><div><p class="st">下載並安裝 Arduino IDE</p><p class="sd">到 <a href="https://www.arduino.cc/en/software" target="_blank" rel="noopener">arduino.cc/en/software</a> 下載你電腦的版本（Mac 依晶片選 Apple Silicon 或 Intel；Windows 選 Windows），裝好打開。</p>
 <details class="help"><summary>卡住了？</summary><p>網站問要不要捐款，按「Just Download」。Mac 說「無法驗證開發者」，到「系統設定 → 隱私權與安全性」按「強制打開」。</p></details></div></div>
 <div class="step"><input type="checkbox" aria-label="完成：加入 ESP32 網址"><div><p class="st">把 ESP32 的網址貼進設定</p><p class="sd"><kbd>Arduino IDE</kbd> → <kbd>Settings…</kbd> → 「Additional boards manager URLs」→ 貼上 → <kbd>OK</kbd>。</p>
 <code class="url" id="u1">https://espressif.github.io/arduino-esp32/package_esp32_index.json</code>
@@ -162,9 +162,9 @@ table.t td.p{white-space:nowrap;font-weight:700;text-align:right}
 <details class="part" data-part="3">
 <summary><span class="pn disp" style="background:#FFC93C">3</span><span><h2>先上傳程式（還不用焊）</h2><p class="meta">約 15 分鐘 · 先確認板子是好的</p></span><span class="chev">›</span></summary>
 <div class="body">
-<div class="step"><input type="checkbox" aria-label="完成：接上第一塊 XIAO"><div><p class="st">用 USB-C 線把第 1 塊 XIAO 接上電腦</p><p class="sd">一定要用能傳資料的線。上方下拉選單 → <kbd>Select other board and port…</kbd> → 板子搜尋 <code class="in">XIAO_ESP32C3</code> → 連接埠選有 <code class="in">usbmodem</code> 的 → <kbd>OK</kbd>。</p>
+<div class="step"><input type="checkbox" aria-label="完成：接上第一塊 XIAO"><div><p class="st">用 USB-C 線把第 1 塊 XIAO 接上電腦</p><p class="sd">一定要用能傳資料的線。上方下拉選單 → <kbd>Select other board and port…</kbd> → 板子搜尋 <code class="in">XIAO_ESP32C3</code> → 連接埠選有 <code class="in">usbmodem</code> 的（Windows 選 <code class="in">COM</code> 開頭的）→ <kbd>OK</kbd>。</p>
 <details class="help"><summary>找不到連接埠？</summary><p>1. 換一條線（很多線只能充電）。2. 按住板子上的 <b>B</b>（BOOT）小按鈕不放，再插上 USB，然後放開，連接埠就會出現。上傳完按一下 <b>R</b>（RESET）。</p></details></div></div>
-<div class="step"><input type="checkbox" aria-label="完成：貼上杯子程式"><div><p class="st">開新檔案，貼上「杯子程式」</p><p class="sd"><kbd>File</kbd> → <kbd>New Sketch</kbd> → 全部刪掉（<kbd>⌘A</kbd>）→ 按下面「複製杯子程式」→ 貼上（<kbd>⌘V</kbd>）。第一個杯子不用改任何字。</p>
+<div class="step"><input type="checkbox" aria-label="完成：貼上杯子程式"><div><p class="st">開新檔案，貼上「杯子程式」</p><p class="sd"><kbd>File</kbd> → <kbd>New Sketch</kbd> → 全部刪掉（<kbd>⌘A</kbd>，Windows 是 <kbd>Ctrl+A</kbd>）→ 按下面「複製杯子程式」→ 貼上（<kbd>⌘V</kbd>／<kbd>Ctrl+V</kbd>）。第一個杯子不用改任何字。</p>
 <div class="copyrow"><button class="cbtn" data-copy="codeCup">複製杯子程式</button></div>
 <pre id="codeCup">// Clink Buzzer 杯套 v2：杯子程式
 // 板子：Seeed XIAO ESP32-C3 ＋ MPU6050（加速度計）＋ WS2812B 燈
@@ -286,6 +286,7 @@ void loop() {
     if (c == '+' || c == '-') {
       threshold += (c == '+') ? 0.1 : -0.1;
       if (threshold &lt; 0.3) threshold = 0.3;
+      if (threshold &gt; 6.0) threshold = 6.0;   // 量測上限 8g，太高會永遠不響
       prefs.putFloat("th", threshold);
       Serial.printf("threshold %.1fg\n", threshold);
     }
@@ -307,7 +308,7 @@ void loop() {
 </pre></div></div>
 <div class="step"><input type="checkbox" aria-label="完成：上傳杯子程式"><div><p class="st">按「上傳」（左上角的 → 箭頭）</p><p class="sd">下面出現 <code class="in">Hard resetting</code> 就是好了。</p>
 <details class="help"><summary>出現紅色錯誤？</summary><p>寫著 <code class="in">Adafruit_NeoPixel.h: No such file</code>：回第 2 部分裝燈的函式庫。其他錯誤：把最後幾行複製下來貼給 Claude。</p></details></div></div>
-<div class="step"><input type="checkbox" aria-label="完成：序列埠測試"><div><p class="st">打開序列埠監控視窗，輸入 <code class="in">t</code> 按 Enter</p><p class="sd">右上角放大鏡圖示 → 右下角速度選 <b>115200</b>。看到 <code class="in">CLINK sent cup 0 (Do)</code> 就成功了。現在還沒接感測器，會先看到「找不到 MPU6050」，這是正常的。</p></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：序列埠測試"><div><p class="st">打開序列埠監控視窗，輸入 <code class="in">t</code> 按 Enter</p><p class="sd">右上角放大鏡圖示 → 右下角速度選 <b>115200</b>。看到一行 <code class="in">CLINK sent</code> 開頭、後面有 <code class="in">cup 0 (Do)</code> 的字就成功了。現在還沒接感測器，會先看到「找不到 MPU6050」，這是正常的。</p></div></div>
 <p class="cheer">板子和程式都沒問題，可以開始焊了！</p>
 </div>
 </details>
@@ -315,20 +316,20 @@ void loop() {
 <details class="part" data-part="4">
 <summary><span class="pn disp" style="background:#E8401C;color:#141318">4</span><span><h2>焊接接線</h2><p class="meta">約 40 分鐘 · 每個杯套做一次</p></span><span class="chev">›</span></summary>
 <div class="body">
-<div class="fig"><svg viewBox="0 0 560 300" aria-label="綁帶攤平後的接線示意：左邊是主板加感測器，燈在主板上方，右邊是電池，中間開關；電池的兩條線沿著綁帶繞到對面的主板">
+<div class="fig"><svg viewBox="0 0 560 300" aria-label="綁帶攤平後的接線示意：左邊是主板加感測器，燈在主板上方，天線貼在主板旁；右邊是電池，開關跟電池放在同一個盒子裡；兩條電線沿著綁帶繞到對面的主板">
 <rect x="10" y="40" width="540" height="200" fill="#F3EEE4" stroke="#141318" stroke-width="4"/>
 <rect x="128" y="104" width="24" height="20" fill="#E8401C" stroke="#141318" stroke-width="3"/>
 <rect x="90" y="136" width="100" height="64" fill="#C9EE4C" stroke="#141318" stroke-width="4"/>
 <rect x="370" y="136" width="100" height="64" fill="#FFC93C" stroke="#141318" stroke-width="4"/>
-<circle cx="280" cy="176" r="13" fill="#141318"/>
+<circle cx="392" cy="162" r="11" fill="#141318"/><rect x="24" y="160" width="44" height="14" fill="#CFC9BE" stroke="#141318" stroke-width="3"/><path d="M68 167 L90 167" stroke="#141318" stroke-width="3" fill="none"/>
 <path d="M140 124 L140 136" stroke="#F28C28" stroke-width="5" fill="none"/>
-<path d="M370 162 L293 172" stroke="#E8401C" stroke-width="5" fill="none"/><path d="M267 172 L190 162" stroke="#E8401C" stroke-width="5" fill="none"/>
+<path d="M381 162 L190 162" stroke="#E8401C" stroke-width="5" fill="none"/>
 <path d="M370 190 L190 190" stroke="#141318" stroke-width="5" fill="none"/>
 <g font-family="Noto Sans TC, sans-serif" font-weight="900" font-size="17" fill="#141318">
-<text x="160" y="120">燈 → D2（朝外）</text><text x="80" y="226">主板＋MPU6050</text><text x="402" y="226">電池</text><text x="258" y="156">開關</text>
+<text x="160" y="120">燈 → D2（朝外）</text><text x="80" y="226">主板＋MPU6050</text><text x="402" y="226">電池</text><text x="352" y="128">開關</text><text x="26" y="152">天線</text>
 <text x="12" y="28" font-family="Space Mono, monospace" font-size="15">綁帶攤平（上緣）</text><text x="12" y="285" font-family="Space Mono, monospace" font-size="15">綁帶下緣 · 杯底不包</text>
 </g>
-</svg><p>綁帶攤平後的樣子。主板盒和電池盒在杯子的正對面，電線沿綁帶繞過去；小杯子多出來的線捲起來塞進電池盒。</p></div>
+</svg><p>綁帶攤平後的樣子。開關跟電池一起放在電池盒；主板盒和電池盒互相在對面，兩條電線沿綁帶繞過去；小杯子多出來的線捲起來塞進電池盒。</p></div>
 <table class="t">
 <tr><th>元件腳位</th><th>接到 XIAO</th><th>線色</th></tr>
 <tr><td>MPU6050 VCC</td><td>3V3</td><td><span class="wire" style="background:#E8401C"></span></td></tr>
@@ -336,18 +337,25 @@ void loop() {
 <tr><td>MPU6050 SDA</td><td>D4</td><td><span class="wire" style="background:#3E9B4F"></span></td></tr>
 <tr><td>MPU6050 SCL</td><td>D5</td><td><span class="wire" style="background:#2E51C4"></span></td></tr>
 <tr><td>WS2812B DIN</td><td>D2</td><td><span class="wire" style="background:#F28C28"></span></td></tr>
-<tr><td>WS2812B VDD／GND</td><td>3V3／GND</td><td><span class="wire" style="background:#E8401C"></span></td></tr>
-<tr><td>電池 ＋（紅）→ 開關 →</td><td>背面 BAT+</td><td><span class="wire" style="background:#E8401C"></span></td></tr>
+<tr><td>WS2812B VDD</td><td>3V3（和 MPU6050 共用）</td><td><span class="wire" style="background:#E8401C"></span></td></tr>
+<tr><td>WS2812B GND</td><td>GND（和 MPU6050 共用）</td><td><span class="wire" style="background:#141318"></span></td></tr>
+<tr><td>天線</td><td>板子上的天線座</td><td>—</td></tr>
+<tr><td>電池 ＋（紅）→ 開關（在電池盒）→</td><td>背面 BAT+</td><td><span class="wire" style="background:#E8401C"></span></td></tr>
 <tr><td>電池 －（黑）</td><td>背面 BAT−</td><td><span class="wire" style="background:#141318"></span></td></tr>
 </table>
 <div class="warn"><b>電池安全：</b>焊電池時一次只剝一條線，另一條用膠帶包著，正負極碰到會短路發燙。電池不要刺破、不要彎折；發現鼓起來就不要再用。</div>
 <div class="step"><input type="checkbox" aria-label="完成：剪線"><div><p class="st">先剪好線</p><p class="sd">燈的 3 條：各 4 公分。MPU6050 的 4 條：各 4 公分。電池的 2 條：各 17 公分（大杯也繞得到對面）。兩端剝 3mm、先上一點錫。</p></div></div>
-<div class="step"><input type="checkbox" aria-label="完成：焊 MPU6050"><div><p class="st">焊 MPU6050 的 4 條線</p><p class="sd">照上表接到 XIAO 的 3V3、GND、D4、D5。焊好後用雙面泡棉膠把 MPU6050 疊在 XIAO 背面，兩塊變成一小塊。</p></div></div>
-<div class="step"><input type="checkbox" aria-label="完成：焊燈"><div><p class="st">焊燈的 3 條線</p><p class="sd">燈上的小箭頭要指<b>離開</b> DIN 的方向。DIN 接 D2，VDD 接 3V3，GND 接 GND。</p></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：焊 MPU6050"><div><p class="st">焊 MPU6050 的 4 條線</p><p class="sd">照上表接到 XIAO 的 3V3、GND、D4、D5。<b>先不要疊起來</b>：XIAO 背面的電池焊點等一下還要用。</p>
+<details class="help"><summary>3V3、GND 要接兩條線怎麼辦？</summary><p>XIAO 的 3V3 和 GND 各只有一個孔，但 MPU6050 和燈都要接。把要接同一個孔的兩條線剝好、絞在一起、先上錫，再一起焊進那個孔。也可以先把燈的線焊在 MPU6050 的 VCC、GND 腳上，讓 MPU6050 幫忙轉接。</p></details></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：焊燈"><div><p class="st">焊燈的 3 條線</p><p class="sd">燈上的小箭頭要指<b>離開</b> DIN 的方向。DIN 接 D2，VDD 接 3V3，GND 接 GND。</p>
+<details class="help"><summary>燈不亮或顏色怪怪的？</summary><p>WS2812B 規格上要 3.5V 以上，接 3V3 通常會亮，但比較不保險。焊完電池後，可以把燈的 VDD 改接到背面的 BAT+（開關要開、電池要有電才會亮）。</p></details></div></div>
 <div class="step"><input type="checkbox" aria-label="完成：插 USB 測試"><div><p class="st">先不接電池，插 USB 測一次</p><p class="sd">燈會微微亮粉紅色。打開序列埠監控視窗，拿起板子用力甩一下：看到 <code class="in">CLINK sent</code> 就成功。沒有「找不到 MPU6050」的字了。</p>
 <details class="help"><summary>還是找不到 MPU6050？</summary><p>最常見是 SDA、SCL 接反：把 D4、D5 兩條對調再試。再檢查 VCC 是不是接在 3V3（不是 5V）。</p></details></div></div>
-<div class="step"><input type="checkbox" aria-label="完成：焊電池和開關"><div><p class="st">最後焊電池和開關</p><p class="sd">XIAO 背面有兩個小焊點寫著 BAT+、BAT−。紅線先接開關，開關另一腳接 BAT+；黑線接 BAT−。每個焊點套上熱縮套管。</p>
+<div class="step"><input type="checkbox" aria-label="完成：焊電池和開關"><div><p class="st">焊電池和開關</p><p class="sd">XIAO 背面有兩個小焊點寫著 BAT+、BAT−。開關貼在電池旁邊（兩個一起放進電池盒）：電池紅線接開關，開關另一腳接 17 公分的紅線，紅線另一端接 BAT+；電池黑線接 17 公分的黑線，另一端接 BAT−。每個接點套上熱縮套管。</p>
 <details class="help"><summary>電池怎麼充電？</summary><p>插 USB-C 就會充。注意<b>開關要在「開」</b>，不然電接不到電池。</p></details></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：接天線"><div><p class="st">接上天線</p><p class="sd">把附的天線小圓頭對準板子上的天線座，垂直壓下去，聽到「喀」一聲。天線片之後用泡棉膠貼在主板盒外側，不要貼在電池或金屬上。</p>
+<details class="help"><summary>為什麼一定要接？</summary><p>XIAO ESP32-C3 板子上沒有內建天線。不接的話，杯子離接收端一兩公尺就收不到，展場人一多更容易漏訊號。</p></details></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：疊起來"><div><p class="st">最後把 MPU6050 疊到 XIAO 背面</p><p class="sd">電池線焊好、套好熱縮套管之後，用雙面泡棉膠把 MPU6050 疊在 XIAO 背面（泡棉膠剛好把焊點隔開），兩塊變成一小塊。</p></div></div>
 <p class="cheer">最難的部分做完了！</p>
 </div>
 </details>
@@ -432,15 +440,15 @@ if (make_strap) {
 }
 </pre>
 <details class="help"><summary>沒有印表機？</summary><p>先用兩個小紙盒或膠盒代替：底部割一條 26mm 寬的縫讓綁帶穿過。等測試都沒問題、展出前再印。</p></details></div></div>
-<div class="step"><input type="checkbox" aria-label="完成：裝零件"><div><p class="st">把零件放進盒子</p><p class="sd">主板＋MPU6050＋燈放進小盒（燈朝外）；電池、開關和多的電線放進大盒。用一點熱熔膠或泡棉膠固定，不要讓它們在盒子裡晃。</p></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：裝零件"><div><p class="st">把零件放進盒子</p><p class="sd">主板＋MPU6050＋燈放進小盒（燈朝外，天線片貼在小盒外側）；電池、開關和多的電線放進大盒。用一點熱熔膠或泡棉膠固定，不要讓它們在盒子裡晃。</p></div></div>
 <div class="step"><input type="checkbox" aria-label="完成：套上杯子"><div><p class="st">綁帶穿過兩個盒子，繞杯子一圈黏好</p><p class="sd">綁帶貼在杯子<b>下半部</b>、下緣離杯底約 0.5 公分，杯底完全不包。拉緊一點再黏，碰杯時才不會滑。</p></div></div>
-<div class="step"><input type="checkbox" aria-label="完成：滑到正對面"><div><p class="st">把兩個盒子滑到杯子的正對面</p><p class="sd">從杯口往下看，主板盒和電池盒要在一直線上，重心才會在中間。換大杯或小杯時，重新繞好、再滑一次就好。</p></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：滑到正對面"><div><p class="st">把兩個盒子滑到互相對面</p><p class="sd">從杯口往下看，主板盒和電池盒要在一直線上，重心才會在中間。換大杯或小杯時，重新繞好、再滑一次就好。</p></div></div>
 <div class="step"><input type="checkbox" aria-label="完成：選配 TPU 綁帶"><div><p class="st">選配：連綁帶一起印</p><p class="sd">模型程式第一行改成 <code class="in">make_strap = true</code>，會多出一條像錶帶一樣扣孔的 TPU 綁帶（直徑 55–90mm 都能扣）。綁帶約 32 公分長，要大台的列印平台；放不下就繼續用魔鬼氈。</p></div></div>
 </div>
 </details>
 
 <details class="part" data-part="6">
-<summary><span class="pn disp" style="background:#FF5FA2">6</span><span><h2>做第二個杯子（Mi）</h2><p class="meta">跟前面一樣，只改一個數字</p></span><span class="chev">›</span></summary>
+<summary><span class="pn disp" style="background:#C9EE4C">6</span><span><h2>做第二個杯子（Mi）</h2><p class="meta">跟前面一樣，只改一個數字</p></span><span class="chev">›</span></summary>
 <div class="body">
 <div class="step"><input type="checkbox" aria-label="完成：改 CUP_ID"><div><p class="st">程式裡的 <code class="in">CUP_ID = 0</code> 改成 <code class="in">CUP_ID = 1</code></p><p class="sd">旁邊有 ★ 記號，只改那個數字。上傳到第 2 塊 XIAO，燈會變萊姆色。</p>
 <details class="help"><summary>想做更多杯子？</summary><p>第 3 杯改 2（Sol 黃）、第 4 杯改 3（La 紅）、第 5 杯改 4（高 Do 藍）。</p></details></div></div>
@@ -449,13 +457,13 @@ if (make_strap) {
 </details>
 
 <details class="part" data-part="7">
-<summary><span class="pn disp" style="background:#C9EE4C">7</span><span><h2>做接收端</h2><p class="meta">約 5 分鐘 · 不用焊</p></span><span class="chev">›</span></summary>
+<summary><span class="pn disp" style="background:#FF5FA2">7</span><span><h2>做接收端</h2><p class="meta">約 5 分鐘 · 不用焊</p></span><span class="chev">›</span></summary>
 <div class="body">
-<div class="step"><input type="checkbox" aria-label="完成：上傳接收端程式"><div><p class="st">把第 3 塊 XIAO 接上電腦，上傳「接收端程式」</p><p class="sd">跟第 3 部分一樣選板子和連接埠，開新檔案貼上。這支不用改任何字。</p>
+<div class="step"><input type="checkbox" aria-label="完成：上傳接收端程式"><div><p class="st">把第 3 塊 XIAO 接上電腦，上傳「接收端程式」</p><p class="sd">先接上附的天線，再跟第 3 部分一樣選板子和連接埠，開新檔案貼上。這支不用改任何字。</p>
 <div class="copyrow"><button class="cbtn" data-copy="codeHub">複製接收端程式</button></div>
 <pre id="codeHub">// Clink Buzzer 杯套 v2：接收端程式（插在電腦上的那一塊 XIAO ESP32-C3）
 // --------------------------------------------------------------
-// 這一塊不用接任何東西，也不用改程式，直接上傳就好。
+// 這一塊只要接上附的天線，不用接其他東西，也不用改程式，直接上傳就好。
 // 它收到杯子的訊號後，透過 USB 傳給網頁：
 //   CLINK,0   ← 0 號杯子（Do）被碰了
 // 網頁會把 0.2 秒內一起響的杯子算成同一次乾杯。
@@ -523,9 +531,11 @@ void loop() {
 <summary><span class="pn disp" style="background:#FFC93C">8</span><span><h2>接上網頁，真的碰杯</h2><p class="meta">約 15 分鐘</p></span><span class="chev">›</span></summary>
 <div class="body">
 <div class="step"><input type="checkbox" aria-label="完成：關掉序列埠"><div><p class="st">關掉 Arduino IDE</p><p class="sd">它會霸佔連接埠，網頁就連不上。</p></div></div>
-<div class="step"><input type="checkbox" aria-label="完成：打開網頁"><div><p class="st">用電腦版 <b>Chrome</b> 打開你的 Clink Buzzer 網頁 → 「直接玩碰杯音效」</p><a class="url" href="https://zt00zt.github.io/clink-buzzer/" target="_blank" rel="noopener">zt00zt.github.io/clink-buzzer</a><p class="sd">往下滑按「連接實體杯子」→ 選 usbmodem → 連線。Safari 不行。</p></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：打開網頁"><div><p class="st">用電腦版 <b>Chrome</b> 打開你的 Clink Buzzer 網頁 → 「直接玩碰杯音效」</p><a class="url" href="https://zt00zt.github.io/clink-buzzer/" target="_blank" rel="noopener">zt00zt.github.io/clink-buzzer</a><p class="sd">往下滑按「連接實體杯子」→ 選 usbmodem（Windows 選 COM 開頭的）→ 連線。Safari、Firefox 不行，要用 Chrome 或 Edge。</p></div></div>
 <div class="step"><input type="checkbox" aria-label="完成：碰杯"><div><p class="st">兩個人各拿一杯，輕輕碰一下杯口</p><p class="sd">網頁響出 Do + Mi 的和聲，唱盤多一個點，杯套的燈也會閃一下！</p></div></div>
-<div class="step"><input type="checkbox" aria-label="完成：調門檻"><div><p class="st">調門檻</p><p class="sd">拿起杯子就響 → 杯子插 USB，在序列埠輸入 <code class="in">+</code> 調高；碰了沒反應 → 輸入 <code class="in">-</code> 調低。序列埠會顯示 <code class="in">shake 0.8g</code> 這類數字，門檻設在「碰杯」和「拿起來」的數字中間。</p></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：調門檻"><div><p class="st">調門檻</p><p class="sd">重新打開 Arduino IDE，把杯子插 USB、選<b>杯子</b>的連接埠，打開序列埠監控視窗。拿起杯子就響 → 輸入 <code class="in">+</code> 調高；碰了沒反應 → 輸入 <code class="in">-</code> 調低。序列埠會顯示 <code class="in">shake 0.8g</code> 這類數字，門檻設在「碰杯」和「拿起來」的數字中間。調完關掉 IDE，回網頁再按一次「連接實體杯子」。</p></div></div>
+<div class="step"><input type="checkbox" aria-label="完成：裝水測試"><div><p class="st">裝水再測一次：空杯、半杯、滿杯</p><p class="sd">杯子裝了水變重，同樣力氣碰下去，杯套感覺到的晃動會變小，水也會吸掉一些震動。看序列埠的 <code class="in">shake</code> 數字：<b>門檻要用滿杯時碰杯的數字來設</b>，空杯和滿杯都要響才算過關。</p>
+<details class="help"><summary>滿杯碰了沒反應？</summary><p>1. 輸入 <code class="in">-</code> 把門檻調低，再用「拿起來、放下、喝一口」確認不會亂響。2. 綁帶往上移一點、拉緊，讓杯套和杯身貼緊（鬆鬆的綁帶會吸震）。3. 正式展出時，請大家碰杯口、不要碰杯身中段。</p></details></div></div>
 <div class="step"><input type="checkbox" aria-label="完成：重心測試"><div><p class="st">重心測試：空杯放桌上，用手指輕推杯口</p><p class="sd">會晃但不會倒就過關。會倒的話，檢查兩個盒子是不是真的在正對面、綁帶有沒有綁在杯子下半部。</p></div></div>
 <p class="cheer">完成！你做出了會唱歌的杯子。拍一段碰杯影片給老師看吧。</p>
 </div>
@@ -534,8 +544,8 @@ void loop() {
 </div>
 
 <footer class="foot">
-<p>參考價是 2026 年 12 月的網路價，實際以店家為準。碰杯門檻 1.2g、配對時間 0.2 秒都是起始值，要實測後再調整。</p>
-<p>不想焊接、想先測互動？可以先用 M5StickC 版的新手教學。</p>
+<p>參考價是 2026 年 12 月的網路價，實際以店家為準。碰杯門檻 1.2g、配對時間 0.2 秒都是起始值，要用空杯和滿杯實測後再調整。</p>
+<p>不想焊接、想先測互動？可以先用 <a href="guide.html">M5StickC 版的新手教學</a>。</p>
 <button class="cbtn alt" id="reset">清除所有打勾</button>
 </footer>
 </div>
