@@ -13,7 +13,7 @@ const char* NAME[] = {"Do", "Mi"};
 void show(int i, const char* r, bool flash) {
   uint16_t bg = flash ? 0xFFFF : COLOR[i];
   lcd[i].fillScreen(bg); lcd[i].setTextColor(0);
-  lcd[i].setTextSize(3); lcd[i].setCursor(12, 12); lcd[i].printf("CUP %d", i);
+  lcd[i].setTextSize(3); lcd[i].setCursor(12, 12); lcd[i].printf("CUP %d", i + 1);
   lcd[i].setTextSize(10); lcd[i].setCursor(60, 115); lcd[i].print(NAME[i]);
   lcd[i].setTextSize(3); lcd[i].setCursor(12, 285); lcd[i].print(r);
 }
@@ -25,6 +25,8 @@ struct Cup { uint8_t addr; float g[3]; float pk[3]; float mag; bool on; uint32_t
 Cup cup[2] = {{0x68, {0, 0, 1}}, {0x69, {0, 0, 1}}};
 const char* NOTE[] = {"Do", "Mi"};
 const int FREQ[] = {523, 659};
+void beep(int i) { ledcAttach(BUZ[i], FREQ[i], 8); ledcWrite(BUZ[i], 128); }   // 響的時候才開 PWM
+void hush(int i) { ledcDetach(BUZ[i]); pinMode(BUZ[i], OUTPUT); digitalWrite(BUZ[i], LOW); }  // 平常腳位拉低＝安靜
 int act = 0; uint32_t actAt = 0;        // 1 碰杯 2 放桌 3 喝一口
 bool hit[2], group = false; uint32_t groupAt = 0, quietAt = 0;
 
@@ -66,7 +68,7 @@ void sense(int i) {
 void closeGroup() {
   group = false;
   Serial.println(hit[0] && hit[1] ? ">>> Do + Mi !" : ">>> one cup only");
-  for (int i = 0; i < 2; i++) if (hit[i]) ledcWriteTone(BUZ[i], FREQ[i]);
+  for (int i = 0; i < 2; i++) if (hit[i]) beep(i);
   quietAt = millis() + 400;
   for (int i = 0; i < 2; i++) if (hit[i]) show(i, "CLINK", true);
 }
@@ -83,13 +85,13 @@ void setup() {
   Wire.begin(SDA_PIN, SCL_PIN); Wire.setClock(400000);
   for (auto& c : cup) { wr(c.addr, 0x6B, 0); wr(c.addr, 0x1C, 0x10); }
   for (int b : BTN) pinMode(b, INPUT_PULLUP);
-  for (int i = 0; i < 2; i++) { ledcAttachChannel(BUZ[i], FREQ[i], 10, i * 2); ledcWriteTone(BUZ[i], 0); }
+  for (int i = 0; i < 2; i++) hush(i);
   begin();
   Serial.println("Clink Buzzer ready");
 }
 void loop() {
   buttons(); sense(0); sense(1);
   if (group && millis() - groupAt > 60) closeGroup();
-  if (quietAt && millis() > quietAt) { quietAt = 0; for (int i = 0; i < 2; i++) { ledcWriteTone(BUZ[i], 0); idle(i); } }
+  if (quietAt && millis() > quietAt) { quietAt = 0; for (int i = 0; i < 2; i++) { hush(i); idle(i); } }
   delay(2);
 }
