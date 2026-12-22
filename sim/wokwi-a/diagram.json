@@ -1,0 +1,31 @@
+{ "version": 1, "author": "Clink Buzzer", "editor": "wokwi",
+"parts": [
+{ "type": "board-xiao-esp32-c3", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+{ "type": "wokwi-mpu6050", "id": "imu1", "top": -110, "left": -190, "attrs": {} },
+{ "type": "wokwi-mpu6050", "id": "imu2", "top": 100, "left": -190, "attrs": {} },
+{ "type": "wokwi-neopixel", "id": "led1", "top": -100, "left": 150, "attrs": {} },
+{ "type": "wokwi-neopixel", "id": "led2", "top": -100, "left": 230, "attrs": {} },
+{ "type": "wokwi-buzzer", "id": "bz1", "top": -60, "left": 290, "attrs": { "volume": "0.1" } },
+{ "type": "wokwi-buzzer", "id": "bz2", "top": -60, "left": 380, "attrs": { "volume": "0.1" } },
+{ "type": "wokwi-pushbutton", "id": "b1", "top": 150, "left": 0, "attrs": { "color": "red", "label": "CLINK 碰杯", "key": "1" } },
+{ "type": "wokwi-pushbutton", "id": "b2", "top": 150, "left": 120, "attrs": { "color": "blue", "label": "TABLE 放桌", "key": "2" } },
+{ "type": "wokwi-pushbutton", "id": "b3", "top": 150, "left": 240, "attrs": { "color": "green", "label": "DRINK 喝一口", "key": "3" } },
+{ "type": "wokwi-text", "id": "t1", "top": -140, "left": -190, "attrs": { "text": "CUP 1 (Do)" } },
+{ "type": "wokwi-text", "id": "t2", "top": 70, "left": -190, "attrs": { "text": "CUP 2 (Mi)" } }
+],
+"connections": [
+[ "imu1:VCC", "esp:3V3", "red", [ "v0" ] ], [ "imu1:GND", "esp:GND", "black", [ "v0" ] ],
+[ "imu1:SCL", "esp:D5", "gold", [ "v0" ] ], [ "imu1:SDA", "esp:D4", "blue", [ "v0" ] ],
+[ "imu2:VCC", "esp:3V3", "red", [ "v0" ] ], [ "imu2:GND", "esp:GND", "black", [ "v0" ] ],
+[ "imu2:SCL", "esp:D5", "gold", [ "v0" ] ], [ "imu2:SDA", "esp:D4", "blue", [ "v0" ] ],
+[ "imu2:AD0", "esp:3V3", "red", [ "v0" ] ],
+[ "led1:VDD", "esp:3V3", "red", [ "v0" ] ], [ "led1:VSS", "esp:GND", "black", [ "v0" ] ],
+[ "led1:DIN", "esp:D2", "limegreen", [ "v0" ] ],
+[ "led2:VDD", "esp:3V3", "red", [ "v0" ] ], [ "led2:VSS", "esp:GND", "black", [ "v0" ] ],
+[ "led1:DOUT", "led2:DIN", "limegreen", [ "v0" ] ],
+[ "bz1:1", "esp:GND", "black", [ "v0" ] ], [ "bz1:2", "esp:D8", "magenta", [ "v0" ] ],
+[ "bz2:1", "esp:GND", "black", [ "v0" ] ], [ "bz2:2", "esp:D9", "magenta", [ "v0" ] ],
+[ "b1:1.l", "esp:D1", "orange", [ "v0" ] ], [ "b1:2.l", "esp:GND", "black", [ "v0" ] ],
+[ "b2:1.l", "esp:D3", "orange", [ "v0" ] ], [ "b2:2.l", "esp:GND", "black", [ "v0" ] ],
+[ "b3:1.l", "esp:D10", "orange", [ "v0" ] ], [ "b3:2.l", "esp:GND", "black", [ "v0" ] ]
+] }

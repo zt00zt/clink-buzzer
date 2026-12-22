@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clink Buzzer 模擬面板：碰杯、放桌、喝一口</title>
+<meta name="claude:search" content="Clink Buzzer 綁帶杯套 v2 執行教學：XIAO ESP32-C3、MPU6050、WS2812B 與鋰電池，一步一步打勾完成；附接線圖、杯子與接收端程式、OpenSCAD 零件盒模型。綁帶可以調整，大小杯都能用。">
+<meta name="description" content="Clink Buzzer 模擬面板：不用硬體，按按鈕模擬碰杯、放桌、喝一口，用和實體杯子相同的判斷規則看會不會響，並一鍵跑 390 次雙杯驗證。">
+<meta name="theme-color" content="#E8401C">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+TC:wght@400;700;900&family=Space+Mono:wght@400;700&family=Caveat:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F3EEE4,#141318);--card:light-dark(#FBF7EF,#1F1E26);--ink:light-dark(#1C1B22,#F3EEE4);--soft:light-dark(#4A4650,#CFC9BE);--line:light-dark(#141318,#F3EEE4);--red:#E8401C;--redtxt:light-dark(#C8371A,#FF7A5C)}
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#F3EEE4;--card:#FBF7EF;--ink:#1C1B22;--soft:#4A4650;--line:#141318;--redtxt:#C8371A}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 'Noto Sans TC',Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:20px max(4vw,16px) 64px}
+h1,h2,h3,p{margin:0}
+a{color:var(--redtxt)}
+.disp{font-family:'Dela Gothic One',Arial,sans-serif;font-weight:400}
+.lab{font:700 13px/1.4 'Space Mono',monospace;letter-spacing:.06em;color:var(--redtxt)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #2E51C4;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.top a{font:700 14px 'Space Mono',monospace;text-decoration:none}
+.hero{display:grid;gap:14px;margin-bottom:22px;position:relative}
+.hero h1{font-size:clamp(34px,8.5vw,54px);font-weight:900;line-height:1.1;text-wrap:balance}
+.hero h1 em{font-style:normal;color:var(--redtxt)}
+.hero p{color:var(--soft)}
+.hand{font-family:Caveat,cursive;font-weight:700;font-size:34px;color:var(--redtxt);position:absolute;right:4px;top:28px;transform:rotate(-8deg)}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pills span{border:3px solid var(--line);padding:3px 12px;font:700 14px/1.6 'Space Mono',monospace}
+.prog{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;display:grid;gap:6px}
+.bar{height:16px;border:3px solid var(--line);background:var(--card)}
+.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .3s}
+.prog p{font-size:14px;color:var(--soft)}
+.map{background:#141318;border:3px solid #141318;margin:8px 0 10px}
+.map svg{display:block;width:100%;height:auto}
+.cap{font-size:15px;color:var(--soft);margin-bottom:26px}
+.part{border:3px solid var(--line);background:var(--card);margin-bottom:16px}
+.part>summary{list-style:none;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:16px 18px;cursor:pointer}
+.part>summary::-webkit-details-marker{display:none}
+.pn{width:54px;height:54px;display:grid;place-items:center;border:3px solid #141318;font-size:24px;color:#141318}
+.part h2{font-size:22px;font-weight:900;line-height:1.3}
+.part .meta{font-size:14px;color:var(--soft)}
+.chev{font:700 22px 'Space Mono',monospace;transition:transform .2s}
+.part[open] .chev{transform:rotate(90deg)}
+.part.done{opacity:.75}
+.body{padding:0 18px 18px;display:grid;gap:14px}
+.step{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;padding:14px;border:3px solid var(--line);background:var(--bg)}
+.step input{appearance:none;width:34px;height:34px;border:3px solid var(--line);background:var(--card);margin:2px 0 0;cursor:pointer;display:grid;place-items:center}
+.step input:checked{background:var(--red);border-color:var(--red)}
+.step input:checked::after{content:'';width:10px;height:18px;border:solid #FBF7EF;border-width:0 4px 4px 0;transform:translateY(-2px) rotate(45deg)}
+.step.ok .st{text-decoration:line-through;text-decoration-thickness:2px;opacity:.7}
+.st{font-weight:900;font-size:18px;line-height:1.45}
+.sd{color:var(--soft);font-size:16px;margin-top:4px}
+.sd b{color:var(--ink)}
+kbd,code.in{font:700 14px 'Space Mono',monospace;background:var(--card);border:2px solid var(--line);padding:0 6px;overflow-wrap:anywhere}
+details.help{margin-top:8px;font-size:15px}
+details.help summary{cursor:pointer;font-weight:700;color:var(--redtxt)}
+details.help p{margin-top:6px;color:var(--soft)}
+.copyrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.cbtn{min-height:44px;padding:8px 16px;border:3px solid #141318;background:var(--red);color:#FBF7EF;font-weight:900;text-decoration:none;display:inline-flex;align-items:center}
+.cbtn.alt{background:var(--card);color:var(--ink);border-color:var(--line)}
+pre{margin:8px 0 0;max-height:240px;overflow:auto;background:#141318;color:#F3EEE4;padding:12px;font:13px/1.5 'Space Mono',monospace;border:3px solid #141318}
+.url{display:block;font:700 14px 'Space Mono',monospace;word-break:break-all;background:var(--card);border:2px solid var(--line);padding:8px 10px;margin-top:6px}
+.cheer{text-align:center;font-weight:900;font-size:16px;color:var(--soft);padding:4px}
+.warn{border:3px solid #E8401C;background:light-dark(#FBE3DA,#3A1A14);padding:12px 14px;font-size:15px}
+.warn b{color:var(--redtxt)}
+.fig{background:var(--card);border:3px solid var(--line);padding:10px;display:grid;place-items:center;gap:6px}
+.fig svg{width:100%;max-width:560px;height:auto;display:block}.fig img{width:100%;max-width:420px;height:auto;display:block}
+.fig p{font-size:14px;color:var(--soft)}
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+table.t td,table.t th{padding:8px 6px;border-bottom:2px solid var(--line);text-align:left;vertical-align:top}
+table.t th{font:700 13px 'Space Mono',monospace}
+table.t td.p{white-space:nowrap;font-weight:700;text-align:right}
+.wire{display:inline-block;width:28px;height:8px;border:2px solid #141318;vertical-align:middle}
+@media(max-width:600px){table.buy tr:first-child{display:none}table.buy tr{display:grid;grid-template-columns:auto 1fr;gap:0 10px;border-bottom:2px solid var(--line);padding:8px 0}table.buy td{border:0;padding:2px 0}table.buy td:first-child{grid-column:1/-1}}
+.foot{margin-top:28px;display:grid;gap:10px;font-size:15px;color:var(--soft)}
+.foot button{justify-self:start}
+.seg{display:flex;border:3px solid var(--line);margin-bottom:14px}
+.sg{flex:1;padding:10px;border:0;background:transparent;font-weight:900}
+.sg.on{background:var(--ink);color:var(--bg)}
+.panel{border:3px solid var(--line);background:var(--card);padding:16px;margin-bottom:18px;display:grid;gap:12px}
+.cups{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:8px;align-items:center;text-align:center}
+.dev svg{width:100%;max-width:120px;height:auto}
+.cn{font-size:14px}.res{font:700 12px/1.4 'Space Mono',monospace;color:var(--soft);min-height:34px}
+.big{font:400 clamp(26px,7vw,40px)/1.1 'Dela Gothic One',sans-serif;color:var(--redtxt)}
+.sub{font-size:14px;color:var(--soft)}
+#graph{width:100%;height:auto;border:2px solid var(--line);display:block}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.act{border:3px solid #141318;color:#141318;font-weight:900;padding:10px 8px;font-size:16px;display:grid;gap:2px}
+.act small{font:700 11px 'Space Mono',monospace;opacity:.8}
+.act:active{transform:translateY(2px)}
+.sliders{display:grid;gap:8px;font-size:15px}
+.sliders label{display:grid;gap:4px}.sliders input[type=range]{width:100%}
+.sliders .chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--soft)}
+#log{margin:0;background:#141318;color:#F3EEE4;padding:10px;font:12px/1.6 'Space Mono',monospace;min-height:60px;max-height:160px;overflow:auto;white-space:pre-wrap}
+.go{border:3px solid var(--line);background:var(--ink);color:var(--bg);padding:12px 18px;font-weight:900;justify-self:start}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><p class="disp" style="color:var(--redtxt);font-size:20px">CLINK BUZZER</p><a href="build.html">← 兩種做法</a></header>
+<section class="hero">
+<p class="lab">模擬面板 · 不用硬體就能試 · 2026.12.22</p>
+<h1>按按鈕，<br><em>看杯子怎麼判斷</em>碰杯</h1>
+<p>兩個杯子裡的感測器每 2 毫秒量一次晃動。按下面的動作按鈕，這頁會產生那個動作的感測數值，用和實體杯子<b>一模一樣的判斷規則</b>跑一次，告訴你會不會響。</p>
+</section>
+
+<div class="seg" role="radiogroup" aria-label="版本">
+<button class="sg on" data-v="A" role="radio" aria-checked="true">A 焊接版</button>
+<button class="sg" data-v="B" role="radio" aria-checked="false">B 免焊版</button>
+</div>
+
+<section class="panel">
+<div class="cups">
+<div class="cupbox" id="c0"><div class="dev" id="d0"></div><p class="cn">杯子 1 · <b>Do</b></p><p class="res" id="r0">待機</p></div>
+<div class="mid"><p class="big" id="out">—</p><p class="sub" id="outs">按一個動作試試看</p></div>
+<div class="cupbox" id="c1"><div class="dev" id="d1"></div><p class="cn">杯子 2 · <b>Mi</b></p><p class="res" id="r1">待機</p></div>
+</div>
+<canvas id="graph" width="700" height="210" aria-label="兩個杯子的晃動強度曲線，虛線是門檻"></canvas>
+<p class="cap">曲線：扣掉重力後的晃動強度（g）。粉紅＝杯子 1、綠＝杯子 2，紅色虛線＝門檻。</p>
+<div class="acts" id="acts">
+<button class="act" data-a="clink" style="background:#FF5FA2">🥂 碰杯<small>應該響</small></button>
+<button class="act" data-a="soft" style="background:#FFB3D1">輕碰<small>應該響</small></button>
+<button class="act" data-a="table" style="background:#7FA0FF">放上桌<small>不該響</small></button>
+<button class="act" data-a="table2" style="background:#9DB5FF">兩人同時放桌<small>不該響</small></button>
+<button class="act" data-a="drink" style="background:#C9EE4C">喝一口<small>不該響</small></button>
+<button class="act" data-a="walk" style="background:#FFC93C">拿著走路<small>不該響</small></button>
+</div>
+<div class="sliders">
+<label>撞擊門檻 <b id="thv">1.2</b> g<input type="range" id="th" min="0.6" max="2.6" step="0.1" value="1.2"></label>
+<label>側向門檻 <b id="sdv">0.55</b><input type="range" id="sd" min="0" max="0.95" step="0.05" value="0.55"></label>
+<label class="chk"><input type="checkbox" id="old"> 用 12/22 修正前的舊程式（喝一口會誤響）</label>
+</div>
+<pre id="log" aria-live="polite"></pre>
+</section>
+
+<section class="panel">
+<p class="lab">一鍵跑雙杯驗證</p>
+<h2 style="font-size:24px;font-weight:900;margin:6px 0 4px">390 次，用模擬先跑一輪</h2>
+<p class="cap">照驗證表的動作和次數，每次隨機改變力道、角度和兩杯的時間差，用目前的門檻算辨識率和誤觸率。</p>
+<button class="go" id="run">跑 390 次</button>
+<table class="t" id="tbl"></table>
+<p class="cap" id="sum"></p>
+</section>
+
+<p class="warn"><b>這是模擬，不是實測。</b>感測數值是依照碰杯、放桌、傾斜的物理特徵產生的，用來確認判斷規則和調門檻的方向；真的準不準，還是要用實體杯子跑雙杯驗證。無線傳輸這段沒有模擬。A、B 兩版的判斷規則相同，差在 B 的門檻用按鈕換、杯子上有螢幕。</p>
+<p class="cap" style="margin-top:14px">想在 Wokwi（網頁版 Arduino 模擬器）上看接線和程式：打開 <a href="https://wokwi.com/projects/new/xiao-esp32-c3">wokwi.com 新專案</a>，把 <a href="sim/wokwi-a/sketch.ino">A 版 sketch.ino</a>、<a href="sim/wokwi-a/diagram.json">diagram.json</a>、<a href="sim/wokwi-a/libraries.txt">libraries.txt</a> 的內容各自貼進同名分頁，按 ▶ 開始；B 版用 <a href="https://wokwi.com/projects/new/esp32-s3">ESP32-S3 新專案</a> 和 <a href="sim/wokwi-b/sketch.ino">sim/wokwi-b</a> 的三個檔案。</p>
+<footer class="foot"><p>Clink Buzzer · 杯影交織的瞬時聲景 · zt · NCKU Technology &amp; Arts · 2026</p></footer>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const COL=['#FF5FA2','#C9EE4C'],F=[523.25,659.25];
+let ver='A',ctx=null,master=null;
+function audio(){if(!ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ctx=new C();master=ctx.createGain();master.gain.value=.5;master.connect(ctx.destination)}if(ctx.state==='suspended')ctx.resume();return ctx}
+function glass(f,t,g){const P=[[1,1,1.8],[2.76,.35,.9],[5.4,.16,.5],[8.93,.07,.3]];for(const [r,a,d] of P){const o=ctx.createOscillator(),v=ctx.createGain();o.frequency.value=f*r;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g*a,t+.004);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v);v.connect(master);o.start(t);o.stop(t+d+.05)}}
+function thud(t){const o=ctx.createOscillator(),v=ctx.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(50,t+.2);v.gain.setValueAtTime(.3,t);v.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(v);v.connect(master);o.start(t);o.stop(t+.3)}
+function dev(i,state){const d=$('d'+i),c=COL[i];
+ if(ver==='A'){d.innerHTML=`<svg viewBox="0 0 120 150" aria-hidden="true"><path d="M14 10h92l-14 130H28z" fill="#FBF7EF" stroke="#141318" stroke-width="4"/><rect x="18" y="86" width="84" height="18" fill="${c}" stroke="#141318" stroke-width="3"/><rect x="48" y="80" width="24" height="30" fill="#141318"/><circle cx="60" cy="95" r="6" fill="${state==='hit'?'#fff':c}"/></svg>`}
+ else{const bg=state==='hit'?'#fff':c,txt=state==='table'?'TABLE':state==='hit'?'CLINK':'ready';d.innerHTML=`<svg viewBox="0 0 120 150" aria-hidden="true"><path d="M14 10h92l-14 130H28z" fill="#FBF7EF" stroke="#141318" stroke-width="4"/><rect x="38" y="52" width="44" height="88" rx="8" fill="#E8401C" stroke="#141318" stroke-width="3"/><rect x="44" y="60" width="32" height="50" rx="3" fill="${bg}" stroke="#141318" stroke-width="2"/><text x="60" y="86" font-size="13" font-weight="900" text-anchor="middle" fill="#141318">${i?'Mi':'Do'}</text><text x="60" y="104" font-size="8" text-anchor="middle" fill="#141318">${txt}</text><circle cx="60" cy="126" r="6" fill="#141318"/></svg>`}}
+function setVer(v){ver=v;document.querySelectorAll('.sg').forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});dev(0,'idle');dev(1,'idle')}
+document.querySelectorAll('.sg').forEach(b=>b.addEventListener('click',()=>setVer(b.dataset.v)));setVer('A');
+let TH=1.2,SD=.55;
+$('th').addEventListener('input',e=>{TH=+e.target.value;$('thv').textContent=TH.toFixed(1)});
+$('sd').addEventListener('input',e=>{SD=+e.target.value;$('sdv').textContent=SD.toFixed(2)});
+const DT=2,R=Math.random;
+function gen(kind,cup,o={}){ // returns array of [x,y,z] at 2ms, 1.4 s (drink 2.6 s)
+ const n=kind==='drink'?1300:700,a=[],F0=o.force??(kind==='soft'?1.35:2.0),del=(o.delay??0)+(cup?3:0),ang=o.ang??0,noise=o.noise??.015,tilt0=o.tilt0??0;
+ for(let k=0;k<n;k++){const t=k*DT;let th=tilt0,x=0,y=0,z=0;
+  if(kind==='drink'){const u=t-300;th=tilt0+(u<0?0:u<800?u/800:u<1600?1:u<2400?(2400-u)/800:0)*(o.deg??80)*Math.PI/180}
+  x=Math.sin(th);z=Math.cos(th);
+  const s=t-300-del;
+  if((kind==='clink'||kind==='soft')&&s>=0&&s<16){const p=Math.sin(Math.PI*s/16)*F0;const dir=cup?-1:1;x+=dir*p*Math.cos(ang);z+=p*Math.sin(ang)*.6;y+=p*.15}
+  if((kind==='table'&&cup===0||kind==='table2')&&s>=0&&s<16){const p=Math.sin(Math.PI*s/16)*F0;z+=p*Math.cos(ang*.5);x+=p*Math.sin(ang)*.35}
+  if(kind==='walk'){const w=Math.sin(2*Math.PI*t/(500+(o.per??0)));x+=.35*(o.amp??1)*w;z+=.25*(o.amp??1)*Math.max(0,Math.sin(2*Math.PI*t/(500+(o.per??0))+1))}
+  a.push([x+(R()-.5)*noise*2,y+(R()-.5)*noise*2,z+(R()-.5)*noise*2])}
+ return a}
+function detect(sig,old){let g=[...sig[0]],pk=null,last=-1e9;const ev=[],mags=[];
+ for(let k=0;k<sig.length;k++){const t=k*DT,a=sig[k],d=[a[0]-g[0],a[1]-g[1],a[2]-g[2]],m=Math.hypot(...d),tot=Math.abs(Math.hypot(...a)-1);mags.push(m);
+  if(!pk&&(old?m<.08:tot<.08))for(let i=0;i<3;i++)g[i]+=d[i]*.02;
+  if(pk){if(m>pk.m){pk.m=m;pk.d=d}if(t-pk.t>=12){const n=Math.hypot(...g),al=(pk.d[0]*g[0]+pk.d[1]*g[1]+pk.d[2]*g[2])/n,side=Math.sqrt(Math.max(0,pk.m*pk.m-al*al))/pk.m;ev.push({t:pk.t,m:pk.m,side,ok:side>=SD});pk=null;last=t}continue}
+  if(m>TH&&(old||tot>.15)&&t-last>300)pk={t,m,d}}
+ return {ev,mags}}
+function judge(r0,r1){const s0=r0.ev.filter(e=>e.ok),s1=r1.ev.filter(e=>e.ok);for(const a of s0)for(const b of s1)if(Math.abs(a.t-b.t)<=60)return 'pair';return s0.length||s1.length?'solo':'none'}
+const g=$('graph'),gx=g.getContext('2d');
+function draw(m0,m1,upto){const W=g.width,H=g.height,n=m0.length,max=3;gx.clearRect(0,0,W,H);gx.fillStyle=getComputedStyle(document.body).getPropertyValue('--card')||'#fff';gx.fillRect(0,0,W,H);
+ gx.strokeStyle='#E8401C';gx.setLineDash([6,5]);gx.lineWidth=2;const ty=H-14-(TH/max)*(H-28);gx.beginPath();gx.moveTo(0,ty);gx.lineTo(W,ty);gx.stroke();gx.setLineDash([]);
+ [[m0,COL[0]],[m1,'#7FA82A']].forEach(([m,c])=>{gx.strokeStyle=c;gx.lineWidth=3;gx.beginPath();for(let k=0;k<Math.min(upto,n);k++){const x=k/(n-1)*W,y=H-14-Math.min(m[k],max)/max*(H-28);k?gx.lineTo(x,y):gx.moveTo(x,y)}gx.stroke()});
+ gx.fillStyle='#8A8590';gx.font='12px Space Mono, monospace';gx.fillText(TH.toFixed(1)+'g',6,ty-6)}
+draw([0,0],[0,0],2);
+const NAMES={clink:'碰杯',soft:'輕碰',table:'放上桌',table2:'兩人同時放桌',drink:'喝一口',walk:'拿著走路'};
+let busy=false;
+function play(kind){if(busy)return;busy=true;audio();const old=$('old').checked;
+ const o={force:kind==='soft'?1.35:2.0,ang:(R()-.5)*.3,delay:R()*8};
+ const s0=gen(kind,0,o),s1=gen(kind,1,o),r0=detect(s0,old),r1=detect(s1,old),res=judge(r0,r1);
+ const n=s0.length,dur=kind==='drink'?1600:900,t0=performance.now();dev(0,'idle');dev(1,'idle');$('r0').textContent='…';$('r1').textContent='…';$('out').textContent='…';$('outs').textContent=NAMES[kind];
+ let fired=false;
+ (function step(){const p=Math.min(1,(performance.now()-t0)/dur),k=Math.floor(p*n);draw(r0.mags,r1.mags,k);
+  if(!fired&&k*DT>330){fired=true;
+   [r0,r1].forEach((r,i)=>{const e=r.ev[0];$('r'+i).textContent=e?(e.ok?`撞擊 ${e.m.toFixed(1)}g · 側向 ${e.side.toFixed(2)} → 送出`:`撞擊 ${e.m.toFixed(1)}g · 側向 ${e.side.toFixed(2)} → 放桌，不送`):'沒超過門檻';dev(i,e?(e.ok?'hit':'table'):'idle')});
+   const now=ctx?ctx.currentTime+.01:0;
+   if(res==='pair'){$('out').textContent='Do＋Mi';$('outs').textContent='兩杯 60 毫秒內一起響 → 碰杯！';if(ctx){glass(F[0],now,.4);glass(F[1],now+.012,.4)}}
+   else if(res==='solo'){$('out').textContent='叮';$('outs').textContent='只有一杯 → 輕輕響，不算碰杯';if(ctx){const i=r0.ev.some(e=>e.ok)?0:1;glass(F[i],now,.12)}}
+   else{$('out').textContent='（安靜）';$('outs').textContent='沒有算成碰杯';if(ctx&&(kind==='table'||kind==='table2'))thud(now)}
+   const want=(kind==='clink'||kind==='soft');const ok=want?res==='pair':res!=='pair';
+   const line=`${NAMES[kind]}：${res==='pair'?'響（和聲）':res==='solo'?'單杯輕響':'不響'} ${ok?'✓ 正確':'✕ '+(want?'漏判':'誤觸')}`;
+   $('log').textContent=(line+'\n'+$('log').textContent).slice(0,1200)}
+  if(p<1)requestAnimationFrame(step);else{busy=false;setTimeout(()=>{dev(0,r0.ev.some(e=>!e.ok)&&!r0.ev.some(e=>e.ok)?'table':'idle');dev(1,r1.ev.some(e=>!e.ok)&&!r1.ev.some(e=>e.ok)?'table':'idle')},300)}})()}
+document.querySelectorAll('.act').forEach(b=>b.addEventListener('click',()=>play(b.dataset.a)));
+const PLAN=[['clink',90,1],['soft',60,1],['walk',60,0],['table',60,0],['table2',60,0],['drink',60,0]];
+$('run').addEventListener('click',()=>{const old=$('old').checked;let hitOk=0,hitN=0,falseN=0,falseAll=0;let rows='<tr><th>動作</th><th>次數</th><th>應該</th><th>結果</th></tr>';
+ for(const [k,n,want] of PLAN){let good=0;for(let i=0;i<n;i++){
+  const fill=i%3; // 空杯、半杯、滿杯：越滿撞擊越小
+  const o={force:(k==='soft'?1.2+R()*.6:1.6+R()*1.2)*(1-.15*fill),ang:(R()-.5)*.9,delay:R()*20,deg:40+R()*60,tilt0:(R()-.5)*.25,amp:.6+R()*.9,per:(R()-.5)*200,noise:.01+R()*.03};
+  const res=judge(detect(gen(k,0,o),old),detect(gen(k,1,o),old));const ok=want?res==='pair':res!=='pair';if(ok)good++}
+  if(want){hitOk+=good;hitN+=n}else{falseN+=n-good;falseAll+=n}
+  rows+=`<tr><td>${NAMES[k]}</td><td>${n}</td><td>${want?'響':'不響'}</td><td><b>${good} / ${n}</b> 正確</td></tr>`}
+ $('tbl').innerHTML=rows;const rec=hitOk/hitN*100,fp=falseN/falseAll*100;
+ $('sum').innerHTML=`辨識率 <b>${rec.toFixed(1)}%</b>（目標 ≥95%）· 誤觸率 <b>${fp.toFixed(1)}%</b>（目標 &lt;5%）· 門檻 ${TH.toFixed(1)}g、側向 ${SD.toFixed(2)}${old?' · 舊程式':''}。${rec>=95&&fp<5?'模擬過關。':'模擬沒過，試著調門檻再跑一次。'}`});
+}
+</script>
+</body>
+</html>
