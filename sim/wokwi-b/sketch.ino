@@ -10,15 +10,17 @@ const int BUZ[] = {6, 7};
 Adafruit_ILI9341 lcd[2] = {Adafruit_ILI9341(8, 10, -1), Adafruit_ILI9341(13, 10, -1)};
 const uint16_t COLOR[] = {0xFAF4, 0xCF69};
 const char* NAME[] = {"Do", "Mi"};
-void show(int i, const char* r, bool flash) {
-  uint16_t bg = flash ? 0xFFFF : COLOR[i];
-  lcd[i].fillScreen(bg); lcd[i].setTextColor(0);
+void face(int i) {                      // 開機畫一次整個螢幕
+  lcd[i].fillScreen(COLOR[i]); lcd[i].setTextColor(0);
   lcd[i].setTextSize(3); lcd[i].setCursor(12, 12); lcd[i].printf("CUP %d", i + 1);
   lcd[i].setTextSize(10); lcd[i].setCursor(60, 115); lcd[i].print(NAME[i]);
-  lcd[i].setTextSize(3); lcd[i].setCursor(12, 285); lcd[i].print(r);
+}
+void show(int i, const char* r, bool flash) {   // 之後只改下面一條狀態列（畫得快）
+  lcd[i].fillRect(0, 272, 240, 48, flash ? 0xFFFF : (r[0] == 'T' ? 0x0000 : COLOR[i]));
+  lcd[i].setTextColor(r[0] == 'T' ? 0xFFFF : 0); lcd[i].setTextSize(3); lcd[i].setCursor(12, 285); lcd[i].print(r);
 }
 void idle(int i) { show(i, "ready", false); }
-void begin() { SPI.begin(12, -1, 11); for (int i = 0; i < 2; i++) { lcd[i].begin(); lcd[i].setRotation(0); idle(i); } }
+void begin() { SPI.begin(12, -1, 11); for (int i = 0; i < 2; i++) { lcd[i].begin(); lcd[i].setRotation(0); face(i); idle(i); } }
 
 const float TH = 1.2, SIDE = 0.55;      // 撞擊門檻(g)、側撞比例
 struct Cup { uint8_t addr; float g[3]; float pk[3]; float mag; bool on; uint32_t t0, last; };
@@ -72,19 +74,20 @@ void closeGroup() {
   quietAt = millis() + 400;
   for (int i = 0; i < 2; i++) if (hit[i]) show(i, "CLINK", true);
 }
+volatile int pend = 0;                  // 按鈕用中斷記下來，畫螢幕時按也不會漏
+void IRAM_ATTR b1() { pend = 1; }
+void IRAM_ATTR b2() { pend = 2; }
+void IRAM_ATTR b3() { pend = 3; }
 void buttons() {
-  static bool was[3];
-  for (int b = 0; b < 3; b++) {
-    bool p = digitalRead(BTN[b]) == LOW;
-    if (p && !was[b] && millis() - actAt > 400) { act = b + 1; actAt = millis(); }
-    was[b] = p;
-  }
+  if (pend && millis() - actAt > 400) { act = pend; actAt = millis(); }
+  pend = 0;
 }
 void setup() {
   Serial.begin(115200);
   Wire.begin(SDA_PIN, SCL_PIN); Wire.setClock(400000);
   for (auto& c : cup) { wr(c.addr, 0x6B, 0); wr(c.addr, 0x1C, 0x10); }
   for (int b : BTN) pinMode(b, INPUT_PULLUP);
+  attachInterrupt(BTN[0], b1, FALLING); attachInterrupt(BTN[1], b2, FALLING); attachInterrupt(BTN[2], b3, FALLING);
   for (int i = 0; i < 2; i++) hush(i);
   begin();
   Serial.println("Clink Buzzer ready");
