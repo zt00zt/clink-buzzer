@@ -7,6 +7,7 @@
 //      放到桌上是從底部撞（沿著杯子的直立方向）。側向比例太低就不送。
 //   3. 送出衝擊強度和側向比例，接收端用 60 毫秒配對（v2 是網頁 0.2 秒）。
 //   4. 序列埠輸入 l 開始／停止記錄，每個事件印一行 CSV，拿來算辨識率。
+//   5. (12/22) 修正：喝飲料、杯子傾斜時不會一直誤響（重力方向跟著傾斜更新）。
 //
 // 每個杯子只要改「CUP_ID」那一行：
 //   0 = Do  粉紅杯   1 = Mi  萊姆杯   2 = Sol 黃杯
@@ -159,6 +160,7 @@ void setup() {
   peer.channel = CHANNEL; peer.encrypt = false;
   esp_now_add_peer(&peer);
 
+  seq = esp_random() & 0xFFFFFF;                  // 重開機後編號不會跟上次重複
   idle();
   Serial.printf("Clink Buzzer v3 cup %d (%s) ready. threshold %.1fg  side %.2f\n", CUP_ID, NOTE[CUP_ID], threshold, latMin);
   if (!mpuOK) Serial.println("找不到 MPU6050：檢查 SDA→D4、SCL→D5、VCC→3V3、GND→GND。還是可以輸入 t 測試。");
@@ -180,7 +182,8 @@ void loop() {
   float dx = x - gx, dy = y - gy, dz = z - gz;     // 扣掉重力，剩下的是晃動和撞擊
   float mag = sqrtf(dx * dx + dy * dy + dz * dz);
 
-  if (mag < 0.08f) {                               // 很安靜時，慢慢更新重力方向
+  float total = sqrtf(x * x + y * y + z * z);
+  if (!peaking && fabsf(total - 1.0f) < 0.08f) {   // 沒在撞的時候，跟著杯子傾斜更新重力方向
     gx += (x - gx) * 0.02f; gy += (y - gy) * 0.02f; gz += (z - gz) * 0.02f;
   }
 
@@ -189,7 +192,7 @@ void loop() {
     if (millis() - peakStart >= PEAK_MS) finishPeak();
     return;
   }
-  if (mag > threshold && millis() - lastHit > REFRACT_MS) {
+  if (mag > threshold && fabsf(total - 1.0f) > 0.15f && millis() - lastHit > REFRACT_MS) {
     peaking = true; peakStart = millis();
     pkMag = mag; pkX = dx; pkY = dy; pkZ = dz;
   }

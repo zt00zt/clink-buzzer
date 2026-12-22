@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clink Buzzer 兩種做法：A 焊接版 vs B 免焊版</title>
+<meta name="description" content="Clink Buzzer 杯子感測的兩種做法比較：A 焊接版（XIAO ESP32-C3 ＋ MPU6050）與 B 免焊版（M5StickS3），給老師選擇。">
+<meta name="theme-color" content="#E8401C">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+TC:wght@400;700;900&family=Space+Mono:wght@400;700&family=Caveat:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F3EEE4,#141318);--card:light-dark(#FBF7EF,#1F1E26);--ink:light-dark(#1C1B22,#F3EEE4);--soft:light-dark(#4A4650,#CFC9BE);--line:light-dark(#141318,#F3EEE4);--red:#E8401C;--redtxt:light-dark(#C8371A,#FF7A5C)}
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#F3EEE4;--card:#FBF7EF;--ink:#1C1B22;--soft:#4A4650;--line:#141318;--redtxt:#C8371A}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 'Noto Sans TC',Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:20px max(4vw,16px) 64px}
+h1,h2,h3,p{margin:0}
+a{color:var(--redtxt)}
+.disp{font-family:'Dela Gothic One',Arial,sans-serif;font-weight:400}
+.lab{font:700 13px/1.4 'Space Mono',monospace;letter-spacing:.06em;color:var(--redtxt)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #2E51C4;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.top a{font:700 14px 'Space Mono',monospace;text-decoration:none}
+.hero{display:grid;gap:14px;margin-bottom:22px;position:relative}
+.hero h1{font-size:clamp(34px,8.5vw,54px);font-weight:900;line-height:1.1;text-wrap:balance}
+.hero h1 em{font-style:normal;color:var(--redtxt)}
+.hero p{color:var(--soft)}
+.hand{font-family:Caveat,cursive;font-weight:700;font-size:34px;color:var(--redtxt);position:absolute;right:4px;top:28px;transform:rotate(-8deg)}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pills span{border:3px solid var(--line);padding:3px 12px;font:700 14px/1.6 'Space Mono',monospace}
+.prog{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;display:grid;gap:6px}
+.bar{height:16px;border:3px solid var(--line);background:var(--card)}
+.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .3s}
+.prog p{font-size:14px;color:var(--soft)}
+.map{background:#141318;border:3px solid #141318;margin:8px 0 10px}
+.map svg{display:block;width:100%;height:auto}
+.cap{font-size:15px;color:var(--soft);margin-bottom:26px}
+.part{border:3px solid var(--line);background:var(--card);margin-bottom:16px}
+.part>summary{list-style:none;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:16px 18px;cursor:pointer}
+.part>summary::-webkit-details-marker{display:none}
+.pn{width:54px;height:54px;display:grid;place-items:center;border:3px solid #141318;font-size:24px;color:#141318}
+.part h2{font-size:22px;font-weight:900;line-height:1.3}
+.part .meta{font-size:14px;color:var(--soft)}
+.chev{font:700 22px 'Space Mono',monospace;transition:transform .2s}
+.part[open] .chev{transform:rotate(90deg)}
+.part.done{opacity:.75}
+.body{padding:0 18px 18px;display:grid;gap:14px}
+.step{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;padding:14px;border:3px solid var(--line);background:var(--bg)}
+.step input{appearance:none;width:34px;height:34px;border:3px solid var(--line);background:var(--card);margin:2px 0 0;cursor:pointer;display:grid;place-items:center}
+.step input:checked{background:var(--red);border-color:var(--red)}
+.step input:checked::after{content:'';width:10px;height:18px;border:solid #FBF7EF;border-width:0 4px 4px 0;transform:translateY(-2px) rotate(45deg)}
+.step.ok .st{text-decoration:line-through;text-decoration-thickness:2px;opacity:.7}
+.st{font-weight:900;font-size:18px;line-height:1.45}
+.sd{color:var(--soft);font-size:16px;margin-top:4px}
+.sd b{color:var(--ink)}
+kbd,code.in{font:700 14px 'Space Mono',monospace;background:var(--card);border:2px solid var(--line);padding:0 6px;overflow-wrap:anywhere}
+details.help{margin-top:8px;font-size:15px}
+details.help summary{cursor:pointer;font-weight:700;color:var(--redtxt)}
+details.help p{margin-top:6px;color:var(--soft)}
+.copyrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.cbtn{min-height:44px;padding:8px 16px;border:3px solid #141318;background:var(--red);color:#FBF7EF;font-weight:900;text-decoration:none;display:inline-flex;align-items:center}
+.cbtn.alt{background:var(--card);color:var(--ink);border-color:var(--line)}
+pre{margin:8px 0 0;max-height:240px;overflow:auto;background:#141318;color:#F3EEE4;padding:12px;font:13px/1.5 'Space Mono',monospace;border:3px solid #141318}
+.url{display:block;font:700 14px 'Space Mono',monospace;word-break:break-all;background:var(--card);border:2px solid var(--line);padding:8px 10px;margin-top:6px}
+.cheer{text-align:center;font-weight:900;font-size:16px;color:var(--soft);padding:4px}
+.warn{border:3px solid #E8401C;background:light-dark(#FBE3DA,#3A1A14);padding:12px 14px;font-size:15px}
+.warn b{color:var(--redtxt)}
+.fig{background:var(--card);border:3px solid var(--line);padding:10px;display:grid;place-items:center;gap:6px}
+.fig svg{width:100%;max-width:560px;height:auto;display:block}.fig img{width:100%;max-width:420px;height:auto;display:block}
+.fig p{font-size:14px;color:var(--soft)}
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+table.t td,table.t th{padding:8px 6px;border-bottom:2px solid var(--line);text-align:left;vertical-align:top}
+table.t th{font:700 13px 'Space Mono',monospace}
+table.t td.p{white-space:nowrap;font-weight:700;text-align:right}
+.wire{display:inline-block;width:28px;height:8px;border:2px solid #141318;vertical-align:middle}
+@media(max-width:600px){table.buy tr:first-child{display:none}table.buy tr{display:grid;grid-template-columns:auto 1fr;gap:0 10px;border-bottom:2px solid var(--line);padding:8px 0}table.buy td{border:0;padding:2px 0}table.buy td:first-child{grid-column:1/-1}}
+.foot{margin-top:28px;display:grid;gap:10px;font-size:15px;color:var(--soft)}
+.foot button{justify-self:start}
+
+.sec{border:3px solid var(--line);background:var(--card);margin-bottom:18px;padding:18px;display:grid;gap:14px}
+.sec h2{font-size:24px;font-weight:900;line-height:1.3;display:flex;gap:12px;align-items:center}
+.sec h3{font-size:18px;font-weight:900}
+.sec ul,.sec ol{margin:0;padding-left:1.3em;display:grid;gap:4px}
+.sec p,.sec li{color:var(--soft)}
+.sec b{color:var(--ink)}
+.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:22px}
+.toc a{border:3px solid var(--line);padding:10px 12px;font-weight:900;text-decoration:none;color:var(--ink);background:var(--card)}
+.toc a span{display:block;font:700 12px 'Space Mono',monospace;color:var(--redtxt)}
+.cond{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.cond div{border:3px solid var(--line);padding:12px;background:var(--bg)}
+.cond div p:first-child{font:700 13px 'Space Mono',monospace;color:var(--redtxt)}
+.tag{display:inline-block;border:2px solid var(--line);padding:0 8px;font:700 12px/1.8 'Space Mono',monospace}
+.ab{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:18px}
+.abc{border:3px solid var(--line);padding:18px;display:grid;gap:10px;align-content:start}
+.abc h2{font-size:26px;font-weight:900}
+.abc .big{font:400 36px/1 'Dela Gothic One',sans-serif}
+.abc a.go{display:inline-block;border:3px solid var(--line);background:var(--ink);color:var(--bg);padding:10px 16px;font-weight:900;text-decoration:none;margin-top:6px}
+.fig2{border:3px solid var(--line);background:#141318;padding:16px;margin-bottom:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><p class="disp" style="color:var(--redtxt);font-size:20px">CLINK BUZZER</p><a href="index.html">← 回到網站</a></header>
+<section class="hero">
+<p class="lab">製作方法 · 兩種做法 · 2026.12.22</p>
+<h1>同一個作品，<br><em>兩種做杯子的方法</em></h1>
+<p>網頁、接收端配對和聲音規則兩版都一樣，差別只在「杯子上綁的那個東西」怎麼做。兩版的步驟都寫好了，給老師選。</p>
+</section>
+<div class="fig2"><svg viewBox="0 0 640 230" role="img" aria-label="俯視等比例比較：A 焊接版是主板盒加電池盒分在杯子兩側；B 免焊版是一個 M5StickS3 綁在杯子一側" style="width:100%;height:auto;display:block">
+<g font-family="Noto Sans TC, sans-serif" font-weight="900" fill="#F3EEE4" font-size="18">
+<text x="20" y="30">A 焊接版</text><text x="340" y="30">B 免焊版</text>
+<circle cx="160" cy="125" r="62" fill="#FBF7EF" stroke="#F3EEE4" stroke-width="3"/>
+<circle cx="160" cy="125" r="70" fill="none" stroke="#FF5FA2" stroke-width="8"/>
+<rect x="46" y="100" width="36" height="50" fill="#C9EE4C" stroke="#141318" stroke-width="3"/>
+<rect x="234" y="96" width="44" height="58" fill="#FFC93C" stroke="#141318" stroke-width="3"/>
+<text x="36" y="182" font-size="14" fill="#CFC9BE">主板盒</text><text x="232" y="182" font-size="14" fill="#CFC9BE">電池盒</text>
+<circle cx="480" cy="125" r="62" fill="#FBF7EF" stroke="#F3EEE4" stroke-width="3"/>
+<circle cx="480" cy="125" r="70" fill="none" stroke="#C9EE4C" stroke-width="8"/>
+<rect x="388" y="96" width="30" height="62" rx="5" fill="#E8401C" stroke="#141318" stroke-width="3"/>
+<text x="420" y="222" font-size="14" fill="#CFC9BE">M5StickS3（一體）</text>
+<text x="20" y="220" font-size="13" fill="#8A8590" font-weight="400">從杯口往下看（示意）</text>
+</g></svg></div>
+<div class="ab">
+<div class="abc" style="background:var(--card)"><p class="lab">A · 焊接版（原先的版本）</p><h2>自己焊的綁帶杯套</h2><p class="big" style="color:#FF5FA2">NT$1.5–2.9k</p>
+<ul><li>XIAO ESP32-C3 ＋ MPU6050 ＋ 燈＋鋰電池</li><li>每杯約 17 個焊點，還要接鋰電池</li><li>兩個盒子分在杯子兩側，比較平衡</li><li>盒子可以自己設計、印成杯子的顏色</li></ul>
+<a class="go" href="guide-v2.html">看 A 的步驟 →</a></div>
+<div class="abc" style="background:var(--card)"><p class="lab">B · 免焊版</p><h2>現成小盒子綁上去</h2><p class="big" style="color:#C9EE4C">NT$3.7–3.9k</p>
+<ul><li>M5StickS3：電池、感測器、螢幕、喇叭都在裡面</li><li>不用焊、不用接線，複製貼上程式就好</li><li>重量集中在一側</li><li>看得出是現成電子產品</li></ul>
+<a class="go" href="guide-b.html">看 B 的步驟 →</a></div>
+</div>
+<section class="sec">
+<p class="lab">比較</p>
+<table class="t">
+<tr><th></th><th>A 焊接版</th><th>B 免焊版</th></tr>
+<tr><td>2 杯＋接收端材料費</td><td>約 NT$1,500–2,900（工具另計）</td><td>約 NT$3,700–3,900</td></tr>
+<tr><td>難度</td><td>要焊接、接鋰電池，第一個杯子預留 2 天</td><td>約 2–3 小時，零基礎可做</td></tr>
+<tr><td>重量分布</td><td>兩側，較平衡</td><td>集中一側</td></tr>
+<tr><td>外觀</td><td>盒子可以自己設計</td><td>現成外殼，有螢幕可顯示顏色和音</td></tr>
+<tr><td>程式</td><td><a href="hardware/v3/cup_v3/cup_v3.ino">cup_v3.ino</a>、<a href="hardware/v3/hub_v3/hub_v3.ino">hub_v3.ino</a></td><td><a href="hardware/stick/cup_stick/cup_stick.ino">cup_stick.ino</a>、<a href="hardware/stick/hub_stick/hub_stick.ino">hub_stick.ino</a></td></tr>
+<tr><td>狀態</td><td colspan="2">兩版程式都已編譯通過，<b>還沒在實體板子上測過</b>；盒子不防水，先用空杯測試</td></tr>
+</table>
+<h3>建議</h3>
+<p>先用 <b>B</b> 把互動做出來、拿去測試；<b>A</b> 當之後的正式版。第一次做的話，A 的電池焊接風險比較高，焊電池那步要找會焊的人陪。</p>
+<h3>想請老師決定的事</h3>
+<ol><li>這次比較看重自己動手做的杯套造型（A），還是先把互動做穩、拿去測試（B）？</li><li>RFID 兩版目前都沒有放，會建議要用嗎？</li></ol>
+</section>
+<footer class="foot"><p>Clink Buzzer · 杯影交織的瞬時聲景 · zt · NCKU Technology &amp; Arts · 2026</p></footer>
+</div>
+</body>
+</html>

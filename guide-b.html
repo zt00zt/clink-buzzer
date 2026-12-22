@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clink Buzzer B 免焊版製作步驟</title>
+<meta name="claude:search" content="Clink Buzzer 綁帶杯套 v2 執行教學：XIAO ESP32-C3、MPU6050、WS2812B 與鋰電池，一步一步打勾完成；附接線圖、杯子與接收端程式、OpenSCAD 零件盒模型。綁帶可以調整，大小杯都能用。">
+<meta name="description" content="Clink Buzzer B 免焊版：用三個 M5StickS3，不用焊接、不用接線，照順序打勾做出兩個會發聲的杯子。">
+<meta name="theme-color" content="#E8401C">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+TC:wght@400;700;900&family=Space+Mono:wght@400;700&family=Caveat:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F3EEE4,#141318);--card:light-dark(#FBF7EF,#1F1E26);--ink:light-dark(#1C1B22,#F3EEE4);--soft:light-dark(#4A4650,#CFC9BE);--line:light-dark(#141318,#F3EEE4);--red:#E8401C;--redtxt:light-dark(#C8371A,#FF7A5C)}
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#F3EEE4;--card:#FBF7EF;--ink:#1C1B22;--soft:#4A4650;--line:#141318;--redtxt:#C8371A}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 'Noto Sans TC',Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:20px max(4vw,16px) 64px}
+h1,h2,h3,p{margin:0}
+a{color:var(--redtxt)}
+.disp{font-family:'Dela Gothic One',Arial,sans-serif;font-weight:400}
+.lab{font:700 13px/1.4 'Space Mono',monospace;letter-spacing:.06em;color:var(--redtxt)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #2E51C4;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.top a{font:700 14px 'Space Mono',monospace;text-decoration:none}
+.hero{display:grid;gap:14px;margin-bottom:22px;position:relative}
+.hero h1{font-size:clamp(34px,8.5vw,54px);font-weight:900;line-height:1.1;text-wrap:balance}
+.hero h1 em{font-style:normal;color:var(--redtxt)}
+.hero p{color:var(--soft)}
+.hand{font-family:Caveat,cursive;font-weight:700;font-size:34px;color:var(--redtxt);position:absolute;right:4px;top:28px;transform:rotate(-8deg)}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pills span{border:3px solid var(--line);padding:3px 12px;font:700 14px/1.6 'Space Mono',monospace}
+.prog{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;display:grid;gap:6px}
+.bar{height:16px;border:3px solid var(--line);background:var(--card)}
+.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .3s}
+.prog p{font-size:14px;color:var(--soft)}
+.map{background:#141318;border:3px solid #141318;margin:8px 0 10px}
+.map svg{display:block;width:100%;height:auto}
+.cap{font-size:15px;color:var(--soft);margin-bottom:26px}
+.part{border:3px solid var(--line);background:var(--card);margin-bottom:16px}
+.part>summary{list-style:none;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:16px 18px;cursor:pointer}
+.part>summary::-webkit-details-marker{display:none}
+.pn{width:54px;height:54px;display:grid;place-items:center;border:3px solid #141318;font-size:24px;color:#141318}
+.part h2{font-size:22px;font-weight:900;line-height:1.3}
+.part .meta{font-size:14px;color:var(--soft)}
+.chev{font:700 22px 'Space Mono',monospace;transition:transform .2s}
+.part[open] .chev{transform:rotate(90deg)}
+.part.done{opacity:.75}
+.body{padding:0 18px 18px;display:grid;gap:14px}
+.step{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;padding:14px;border:3px solid var(--line);background:var(--bg)}
+.step input{appearance:none;width:34px;height:34px;border:3px solid var(--line);background:var(--card);margin:2px 0 0;cursor:pointer;display:grid;place-items:center}
+.step input:checked{background:var(--red);border-color:var(--red)}
+.step input:checked::after{content:'';width:10px;height:18px;border:solid #FBF7EF;border-width:0 4px 4px 0;transform:translateY(-2px) rotate(45deg)}
+.step.ok .st{text-decoration:line-through;text-decoration-thickness:2px;opacity:.7}
+.st{font-weight:900;font-size:18px;line-height:1.45}
+.sd{color:var(--soft);font-size:16px;margin-top:4px}
+.sd b{color:var(--ink)}
+kbd,code.in{font:700 14px 'Space Mono',monospace;background:var(--card);border:2px solid var(--line);padding:0 6px;overflow-wrap:anywhere}
+details.help{margin-top:8px;font-size:15px}
+details.help summary{cursor:pointer;font-weight:700;color:var(--redtxt)}
+details.help p{margin-top:6px;color:var(--soft)}
+.copyrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.cbtn{min-height:44px;padding:8px 16px;border:3px solid #141318;background:var(--red);color:#FBF7EF;font-weight:900;text-decoration:none;display:inline-flex;align-items:center}
+.cbtn.alt{background:var(--card);color:var(--ink);border-color:var(--line)}
+pre{margin:8px 0 0;max-height:240px;overflow:auto;background:#141318;color:#F3EEE4;padding:12px;font:13px/1.5 'Space Mono',monospace;border:3px solid #141318}
+.url{display:block;font:700 14px 'Space Mono',monospace;word-break:break-all;background:var(--card);border:2px solid var(--line);padding:8px 10px;margin-top:6px}
+.cheer{text-align:center;font-weight:900;font-size:16px;color:var(--soft);padding:4px}
+.warn{border:3px solid #E8401C;background:light-dark(#FBE3DA,#3A1A14);padding:12px 14px;font-size:15px}
+.warn b{color:var(--redtxt)}
+.fig{background:var(--card);border:3px solid var(--line);padding:10px;display:grid;place-items:center;gap:6px}
+.fig svg{width:100%;max-width:560px;height:auto;display:block}.fig img{width:100%;max-width:420px;height:auto;display:block}
+.fig p{font-size:14px;color:var(--soft)}
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+table.t td,table.t th{padding:8px 6px;border-bottom:2px solid var(--line);text-align:left;vertical-align:top}
+table.t th{font:700 13px 'Space Mono',monospace}
+table.t td.p{white-space:nowrap;font-weight:700;text-align:right}
+.wire{display:inline-block;width:28px;height:8px;border:2px solid #141318;vertical-align:middle}
+@media(max-width:600px){table.buy tr:first-child{display:none}table.buy tr{display:grid;grid-template-columns:auto 1fr;gap:0 10px;border-bottom:2px solid var(--line);padding:8px 0}table.buy td{border:0;padding:2px 0}table.buy td:first-child{grid-column:1/-1}}
+.foot{margin-top:28px;display:grid;gap:10px;font-size:15px;color:var(--soft)}
+.foot button{justify-self:start}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><p class="disp" style="color:var(--redtxt);font-size:20px">CLINK BUZZER</p><a href="build.html">← 兩種做法</a></header>
+<section class="hero">
+<p class="lab">B 免焊版 · 零基礎製作步驟 · 2026.12.22</p>
+<h1>不用焊接，<br><em>照順序打勾</em>就做得出來</h1>
+<p class="hand" aria-hidden="true">no solder!</p>
+<p>做完會得到兩個綁著小盒子的杯子，碰一下，電腦就響出 Do + Mi。不用焊接、不用接線、不用會寫程式，一次只做一步。</p>
+<div class="pills"><span>約 2–3 小時</span><span>約 NT$3,700–3,900</span><span>電腦＋Chrome</span></div>
+<div class="prog" aria-live="polite"><div class="bar"><i id="barI"></i></div><p id="progT">0 / 0 完成</p></div>
+</section>
+<div class="map">
+<svg viewBox="0 0 680 260" aria-label="運作方式：兩個綁著小盒子的杯子碰在一起，小盒子用無線訊號傳給插在電腦上的接收端，電腦上的網頁發出兩個杯子的音">
+<g font-family="Noto Sans TC, sans-serif" font-weight="900" fill="#F3EEE4" font-size="18">
+<g transform="rotate(-12 95 140)"><polygon points="40,50 150,50 136,210 54,210" fill="#FBF7EF" stroke="#F3EEE4" stroke-width="5"/><polygon points="46,140 144,140 136,210 54,210" fill="#FF5FA2" stroke="#141318" stroke-width="4"/><line x1="50" y1="150" x2="140" y2="150" stroke="#FFC93C" stroke-width="6" stroke-dasharray="10 6"/></g>
+<g transform="rotate(12 215 140)"><polygon points="160,50 270,50 256,210 174,210" fill="#FBF7EF" stroke="#F3EEE4" stroke-width="5"/><polygon points="166,140 264,140 256,210 174,210" fill="#C9EE4C" stroke="#141318" stroke-width="4"/><line x1="170" y1="150" x2="260" y2="150" stroke="#FFC93C" stroke-width="6" stroke-dasharray="10 6"/></g>
+<g stroke="#E8401C" stroke-width="5" stroke-linecap="round"><line x1="155" y1="38" x2="155" y2="14"/><line x1="138" y1="42" x2="126" y2="22"/><line x1="172" y1="42" x2="184" y2="22"/></g>
+<text x="82" y="248">Do 杯、Mi 杯</text>
+<g fill="none" stroke="#FFC93C" stroke-width="5" stroke-linecap="round"><path d="M300 120 q 12 -14 0 -28"/><path d="M318 132 q 22 -26 0 -52"/><path d="M336 144 q 32 -38 0 -76"/></g>
+<text x="284" y="180" fill="#FFC93C" font-size="15">ESP-NOW</text>
+<rect x="382" y="96" width="44" height="54" fill="#141318" stroke="#F3EEE4" stroke-width="3"/><rect x="394" y="84" width="20" height="14" fill="#CFC9BE"/><text x="370" y="200">接收端</text>
+<path d="M426 140 C 470 140 470 170 505 170" stroke="#F3EEE4" stroke-width="5" fill="none"/><text x="444" y="128" font-size="14" fill="#CFC9BE">USB</text>
+<rect x="505" y="70" width="150" height="100" rx="6" fill="#FBF7EF" stroke="#F3EEE4" stroke-width="3"/><rect x="490" y="170" width="180" height="12" rx="4" fill="#CFC9BE"/>
+<text x="530" y="112" fill="#141318" font-size="16">Chrome 網頁</text><text x="545" y="148" fill="#E8401C" font-size="30" font-family="Dela Gothic One, sans-serif">♪♫</text>
+<text x="545" y="215">電腦</text>
+</g>
+</svg>
+</div>
+<p class="cap">三個 M5StickS3 買來一模一樣，差別只在放進去的程式：盒子 1、2 綁在杯子上（Do、Mi），盒子 3 插在電腦上當接收端。碰杯時兩杯同時晃一下，接收端在 60 毫秒內收到兩杯，網頁就播出和聲。</p>
+<div id="parts">
+<details class="part" data-part="1">
+<summary><span class="pn disp" style="background:#FF5FA2;color:#141318">1</span><span><h2>買東西</h2><p class="meta">約 NT$3,700–3,900 · 兩個杯子＋接收端</p></span><span class="chev">›</span></summary>
+<div class="body">
+<table class="t buy">
+<tr><th>買什麼</th><th>數量</th><th style="text-align:right">參考價</th></tr>
+<tr><td><b>M5StickS3</b>（型號 K150）：拇指大的小盒子，裡面已經有電池、螢幕、喇叭和感覺震動的零件</td><td>3</td><td class="p">每個 NT$1,050–1,159</td></tr>
+<tr><td><b>USB-C 傳輸線</b>（包裝要寫「傳輸」或「數據」）</td><td>1</td><td class="p">NT$100–200</td></tr>
+<tr><td><b>背對背魔鬼氈綁帶</b>，寬約 2 公分</td><td>1 卷</td><td class="p">NT$50–100</td></tr>
+<tr><td><b>一樣的塑膠杯</b>，杯身直一點比較好綁</td><td>3（1 個備用）</td><td class="p">約 NT$100</td></tr>
+</table><div class="step"><input type="checkbox" aria-label="完成：買 3 個 M5StickS3"><div><p class="st">買 3 個 M5StickS3</p><p class="sd">搜尋「M5StickS3 K150」，或到 <a href="https://www.icshop.com.tw/products/368031600076">iCShop 商品頁</a>。2 個綁杯子，1 個當接收端。</p></div></div><div class="step"><input type="checkbox" aria-label="完成：買線"><div><p class="st">買線</p><p class="sd">包裝要寫「傳輸」或「數據」。有些線只能充電，電腦會找不到盒子。電腦是扁長方形孔就買 USB-A 對 USB-C，小橢圓孔就買 USB-C 對 USB-C。</p></div></div><div class="step"><input type="checkbox" aria-label="完成：貼標籤"><div><p class="st">貼標籤</p><p class="sd">三個盒子貼紙膠帶，寫 1、2、3。</p></div></div><p class="cheer">過關：三個盒子、一條線、一卷魔鬼氈、兩個杯子都在桌上。等貨時可以先做第 2 步。</p>
+</div>
+</details>
+<details class="part" data-part="2">
+<summary><span class="pn disp" style="background:#C9EE4C;color:#141318">2</span><span><h2>把電腦準備好</h2><p class="meta">只做一次 · 約 30 分鐘</p></span><span class="chev">›</span></summary>
+<div class="body">
+<div class="step"><input type="checkbox" aria-label="完成：下載 Arduino IDE"><div><p class="st">下載 Arduino IDE</p><p class="sd">打開 <a href="https://www.arduino.cc/en/software">arduino.cc/en/software</a> 選你的電腦。Mac 先看左上角蘋果 → 關於這台 Mac：寫 Intel 選 Intel，寫 M1、M2 選 Apple Silicon。問要不要捐款按「Just Download」。</p></div></div><div class="step"><input type="checkbox" aria-label="完成：打開設定"><div><p class="st">打開設定</p><p class="sd">Mac：<code class="in">Arduino IDE</code> → <code class="in">Settings…</code>；Windows：<code class="in">File</code> → <code class="in">Preferences</code>。</p></div></div><div class="step"><input type="checkbox" aria-label="完成：貼網址"><div><p class="st">貼網址</p><p class="sd">在最下面的 <code class="in">Additional boards manager URLs</code> 貼上下面這串，按 OK。</p></div></div><pre id="u1">https://static-cdn.m5stack.com/resource/arduino/package_m5stack_index.json</pre><div class="copyrow"><button class="cbtn alt" data-copy="u1">複製網址</button></div><div class="step"><input type="checkbox" aria-label="完成：裝板子資料"><div><p class="st">裝板子資料</p><p class="sd">左邊第 2 個圖示（電路板）→ 搜尋 <code class="in">M5Stack</code> → INSTALL。檔案很大，等它跑完。</p></div></div><div class="step"><input type="checkbox" aria-label="完成：裝工具包"><div><p class="st">裝工具包</p><p class="sd">左邊第 3 個圖示（書本）→ 搜尋 <code class="in">M5Unified</code> → INSTALL → 跳出視窗選 INSTALL ALL。</p></div></div><p class="cheer">過關：兩個項目旁邊都出現 INSTALLED。</p><details class="help"><summary>卡住了？</summary><ul><li>Mac 說「無法驗證開發者」：系統設定 → 隱私權與安全性 → 往下滑 → 強制打開</li><li>搜尋不到 M5Stack：網址沒貼好，檢查前後有沒有空格，關掉 Arduino IDE 重開</li><li>下載到一半失敗：換個網路，再按一次 INSTALL</li></ul></details>
+</div>
+</details>
+<details class="part" data-part="3">
+<summary><span class="pn disp" style="background:#FFC93C;color:#141318">3</span><span><h2>做第一個杯子：Do</h2><p class="meta">盒子 1 · 程式一個字都不用改</p></span><span class="chev">›</span></summary>
+<div class="body">
+<div class="step"><input type="checkbox" aria-label="完成：接上電腦"><div><p class="st">接上電腦</p><p class="sd">用線把盒子 1 插上電腦。</p></div></div><div class="step"><input type="checkbox" aria-label="完成：讓它準備收程式"><div><p class="st">讓它準備收程式</p><p class="sd">按住側邊電源鍵，看到盒子裡的綠燈開始閃就放開。螢幕是黑的是正常的。</p></div></div><div class="step"><input type="checkbox" aria-label="完成：選盒子"><div><p class="st">選盒子</p><p class="sd">上方下拉選單 → <code class="in">Select other board and port…</code> → 左邊搜尋並點 <code class="in">M5StickS3</code> → 右邊點有 <code class="in">usbmodem</code> 的（Windows 是 <code class="in">COM</code> 加數字）→ OK。</p></div></div><div class="step"><input type="checkbox" aria-label="完成：開新檔案"><div><p class="st">開新檔案</p><p class="sd"><code class="in">File</code> → <code class="in">New Sketch</code>，把裡面的字全部刪掉（Mac ⌘A 再刪除，Windows Ctrl+A）。</p></div></div><div class="step"><input type="checkbox" aria-label="完成：貼上杯子程式"><div><p class="st">貼上杯子程式</p><p class="sd">按下面的「複製杯子程式」，貼進去。</p></div></div><div class="copyrow"><button class="cbtn" data-copy="codeCup">複製杯子程式</button></div><pre id="codeCup">// Clink Buzzer 杯子程式（M5StickS3，不用焊接）
+// ★ 只要改下面這一行的數字，其他都不用動
+//   0 = Do 粉紅   1 = Mi 萊姆   2 = Sol 黃   3 = La 紅   4 = 高Do 藍
+const int CUP_ID = 0;
+
+// 正面大按鈕：換靈敏度（數字越大越不容易響）
+// 側邊小按鈕：假裝碰杯一次（測試用）
+
+#include &lt;M5Unified.h&gt;
+#include &lt;WiFi.h&gt;
+#include &lt;esp_now.h&gt;
+#include &lt;esp_wifi.h&gt;
+#include &lt;Preferences.h&gt;
+
+const char* NOTE[] = {"Do", "Mi", "Sol", "La", "Do+"};
+const uint8_t RGB[][3] = {{255, 95, 162}, {201, 238, 76}, {255, 201, 60}, {232, 64, 28}, {46, 81, 196}};
+const int TONE_HZ[] = {523, 659, 784, 880, 1047};
+const float LEVELS[] = {0.6, 0.9, 1.2, 1.6, 2.0, 2.6};   // 撞擊門檻（g）
+const int LEVEL_COUNT = 6;
+const float SIDE_MIN = 0.55;      // 側面撞才算碰杯，從杯底撞（放桌）不算
+const int CHANNEL = 1;            // 杯子和接收端要一樣
+
+uint8_t BROADCAST[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+struct Msg { uint8_t cup; uint32_t seq; uint8_t peak10; uint8_t lat100; };
+
+Preferences prefs;
+M5Canvas canvas(&amp;M5.Display);
+int level = 2;
+uint32_t seq = 0, lastHit = 0, peakStart = 0, resendAt = 0, flashUntil = 0;
+bool peaking = false, resendDue = false, flashing = false;
+Msg pending;
+float gx = 0, gy = 0, gz = 1;     // 平常的重力方向
+float pkMag = 0, pkX = 0, pkY = 0, pkZ = 0, lastPeak = 0;
+const char* lastResult = "ready";
+
+void draw() {
+  uint16_t bg = flashing ? TFT_WHITE : M5.Display.color565(RGB[CUP_ID][0], RGB[CUP_ID][1], RGB[CUP_ID][2]);
+  canvas.fillScreen(bg);
+  canvas.setTextColor((flashing || CUP_ID &lt;= 2) ? TFT_BLACK : TFT_WHITE);
+  canvas.setTextDatum(middle_center);
+  canvas.setTextSize(6);
+  canvas.drawString(NOTE[CUP_ID], canvas.width() / 2, 62);
+  canvas.setTextDatum(top_left);
+  canvas.setTextSize(2);
+  canvas.setCursor(6, 6);
+  canvas.printf("CUP %d  &gt;%.1fg", CUP_ID, LEVELS[level]);
+  canvas.setCursor(6, 112);
+  canvas.printf("%s %.1fg", lastResult, lastPeak);
+  canvas.pushSprite(0, 0);
+}
+
+void sendClink(float peak, float side) {
+  pending.cup = CUP_ID;
+  pending.seq = ++seq;
+  pending.peak10 = (uint8_t)constrain(peak * 10, 0.0f, 255.0f);
+  pending.lat100 = (uint8_t)constrain(side * 100, 0.0f, 100.0f);
+  esp_now_send(BROADCAST, (uint8_t*)&amp;pending, sizeof(pending));
+  resendDue = true; resendAt = millis() + 4;      // 同一筆再送一次，比較不會漏
+  M5.Speaker.tone(TONE_HZ[CUP_ID], 120);
+  flashing = true; flashUntil = millis() + 120;
+}
+
+void finishPeak() {
+  peaking = false; lastHit = millis(); lastPeak = pkMag;
+  float gn = sqrtf(gx * gx + gy * gy + gz * gz); if (gn &lt; 0.1f) gn = 1;
+  float along = (pkX * gx + pkY * gy + pkZ * gz) / gn;
+  float side = sqrtf(fmaxf(0, pkMag * pkMag - along * along)) / fmaxf(pkMag, 0.01f);
+  if (side &gt;= SIDE_MIN) { lastResult = "CLINK"; sendClink(pkMag, side); }
+  else lastResult = "TABLE";                      // 多半是放到桌上，不送
+  Serial.printf("%s peak %.2fg side %.2f\n", lastResult, pkMag, side);
+  draw();
+}
+
+void setup() {
+  auto cfg = M5.config();
+  M5.begin(cfg);
+  Serial.begin(115200);
+  M5.Display.setRotation(1);
+  canvas.createSprite(M5.Display.width(), M5.Display.height());
+  M5.Speaker.setVolume(120);
+  prefs.begin("clink", false);
+  level = constrain(prefs.getInt("level", 2), 0, LEVEL_COUNT - 1);
+
+  WiFi.mode(WIFI_STA);
+  esp_wifi_set_channel(CHANNEL, WIFI_SECOND_CHAN_NONE);
+  if (esp_now_init() != ESP_OK) {
+    M5.Display.fillScreen(TFT_RED);
+    while (true) delay(1000);                     // 全紅沒有字 = 無線啟動失敗
+  }
+  esp_now_peer_info_t peer = {};
+  memcpy(peer.peer_addr, BROADCAST, 6);
+  peer.channel = CHANNEL; peer.encrypt = false;
+  esp_now_add_peer(&amp;peer);
+  seq = esp_random() &amp; 0xFFFFFF;                  // 重開機後編號不會跟上次重複
+  draw();
+}
+
+void loop() {
+  M5.update();
+  if (resendDue &amp;&amp; (int32_t)(millis() - resendAt) &gt;= 0) {
+    esp_now_send(BROADCAST, (uint8_t*)&amp;pending, sizeof(pending));
+    resendDue = false;
+  }
+  if (flashing &amp;&amp; (int32_t)(millis() - flashUntil) &gt;= 0) { flashing = false; draw(); }
+  if (M5.BtnA.wasPressed()) {
+    level = (level + 1) % LEVEL_COUNT; prefs.putInt("level", level); draw();
+    lastHit = millis();                           // 按按鈕的震動不算
+  }
+  if (M5.BtnB.wasPressed()) {
+    lastResult = "TEST"; lastPeak = 0; lastHit = millis(); sendClink(2.0, 1.0); draw();
+  }
+
+  if (M5.Imu.update()) {
+    auto d = M5.Imu.getImuData();
+    float dx = d.accel.x - gx, dy = d.accel.y - gy, dz = d.accel.z - gz;
+    float mag = sqrtf(dx * dx + dy * dy + dz * dz);
+    float total = sqrtf(d.accel.x * d.accel.x + d.accel.y * d.accel.y + d.accel.z * d.accel.z);
+    if (!peaking &amp;&amp; fabsf(total - 1.0f) &lt; 0.08f) {  // 沒在撞的時候，跟著更新重力方向
+      gx += dx * 0.05f; gy += dy * 0.05f; gz += dz * 0.05f;
+    }
+    if (!peaking &amp;&amp; mag &gt; LEVELS[level] &amp;&amp; fabsf(total - 1.0f) &gt; 0.25f &amp;&amp; millis() - lastHit &gt; 300) {
+      peaking = true; peakStart = millis(); pkMag = 0;
+    }
+    if (peaking &amp;&amp; mag &gt; pkMag) { pkMag = mag; pkX = dx; pkY = dy; pkZ = dz; }
+  }
+  if (peaking &amp;&amp; millis() - peakStart &gt;= 15) finishPeak();
+}
+</pre><div class="step"><input type="checkbox" aria-label="完成：上傳"><div><p class="st">上傳</p><p class="sd">按左上角 → 箭頭。第一次要等幾分鐘。下面出現 <code class="in">Hard resetting</code> 就好了，按一下電源鍵開機。</p></div></div><div class="step"><input type="checkbox" aria-label="完成：測試"><div><p class="st">測試</p><p class="sd">按另一顆側邊小按鈕（假裝碰杯）。</p></div></div><p class="cheer">過關：螢幕是粉紅色、寫著 Do。按測試鈕會「嗶」一聲，螢幕閃白一下。</p><details class="help"><summary>卡住了？</summary><ul><li>找不到連接埠：先換一條線，最常見的原因。再按住電源鍵到綠燈閃，重選一次</li><li>紅字寫 M5Unified.h: No such file：第 2 步的工具包沒裝好</li><li>紅字寫 Failed to connect：盒子沒有在準備狀態，按住電源鍵到綠燈閃，再按 →</li><li>上傳好了但螢幕黑的：按一下電源鍵</li><li>整個螢幕紅色沒有字：無線沒啟動，快按兩下電源鍵關機再開</li></ul></details>
+</div>
+</details>
+<details class="part" data-part="4">
+<summary><span class="pn disp" style="background:#E8401C;color:#F3EEE4">4</span><span><h2>做第二個杯子：Mi</h2><p class="meta">盒子 2 · 只改一個數字</p></span><span class="chev">›</span></summary>
+<div class="body">
+<div class="step"><input type="checkbox" aria-label="完成：換盒子"><div><p class="st">換盒子</p><p class="sd">拔掉盒子 1，插上盒子 2，按住電源鍵到綠燈閃，上方選單重新選一次連接埠。</p></div></div><div class="step"><input type="checkbox" aria-label="完成：改數字"><div><p class="st">改數字</p><p class="sd">在程式最上面，把 <code class="in">CUP_ID = 0</code> 的 <b>0 改成 1</b>。</p></div></div><div class="step"><input type="checkbox" aria-label="完成：上傳並測試"><div><p class="st">上傳並測試</p><p class="sd">按 → 上傳，好了按一下電源鍵，再按測試鈕。</p></div></div><p class="cheer">過關：螢幕是萊姆綠、寫著 Mi，嗶聲比盒子 1 高。</p>
+</div>
+</details>
+<details class="part" data-part="5">
+<summary><span class="pn disp" style="background:#2E51C4;color:#F3EEE4">5</span><span><h2>做接收端</h2><p class="meta">盒子 3 · 程式不用改</p></span><span class="chev">›</span></summary>
+<div class="body">
+<div class="step"><input type="checkbox" aria-label="完成：換盒子"><div><p class="st">換盒子</p><p class="sd">拔掉盒子 2，插上盒子 3，按住電源鍵到綠燈閃，重新選連接埠。</p></div></div><div class="step"><input type="checkbox" aria-label="完成：貼上接收端程式"><div><p class="st">貼上接收端程式</p><p class="sd"><code class="in">File</code> → <code class="in">New Sketch</code>，全部刪掉，貼上下面的程式，按 → 上傳，好了按一下電源鍵。</p></div></div><div class="copyrow"><button class="cbtn" data-copy="codeHub">複製接收端程式</button></div><pre id="codeHub">// Clink Buzzer 接收端程式（插在電腦上的那一支 M5StickS3）
+// 這支完全不用改，直接上傳。
+// 正面大按鈕：假裝 Do 和 Mi 碰杯一次（測試網頁有沒有聲音）
+
+#include &lt;M5Unified.h&gt;
+#include &lt;WiFi.h&gt;
+#include &lt;esp_now.h&gt;
+#include &lt;esp_wifi.h&gt;
+
+const int CHANNEL = 1;            // 要和杯子一樣
+const uint32_t PAIR_MS = 60;      // 60 毫秒內一起響，才算兩杯互碰
+
+struct Msg { uint8_t cup; uint32_t seq; uint8_t peak10; uint8_t lat100; };
+const char* NOTE[] = {"Do", "Mi", "Sol", "La", "Do+"};
+
+QueueHandle_t inbox;
+uint32_t lastSeq[5] = {0, 0, 0, 0, 0};
+bool open_ = false, inGroup[5];
+uint32_t openAt = 0, lastBeat = 0;
+
+#if ESP_ARDUINO_VERSION_MAJOR &gt;= 3
+void onRecv(const esp_now_recv_info_t* info, const uint8_t* data, int len) {
+#else
+void onRecv(const uint8_t* mac, const uint8_t* data, int len) {
+#endif
+  if (len != sizeof(Msg)) return;
+  Msg m; memcpy(&amp;m, data, sizeof(m));
+  if (m.cup &gt; 4) return;
+  xQueueSend(inbox, &amp;m, 0);
+}
+
+void screen(const String&amp; big, const char* small) {
+  M5.Display.fillScreen(TFT_BLACK);
+  M5.Display.setTextColor(TFT_WHITE);
+  M5.Display.setTextDatum(top_left);
+  M5.Display.setTextSize(2);
+  M5.Display.drawString("CLINK HUB", 8, 8);
+  M5.Display.setTextSize(3);
+  M5.Display.drawString(big, 8, 50);
+  M5.Display.setTextSize(2);
+  M5.Display.drawString(small, 8, 105);
+}
+
+void closeGroup() {
+  int n = 0; String ids = "", names = "";
+  for (int i = 0; i &lt; 5; i++) if (inGroup[i]) {
+    ids += ","; ids += i;
+    if (n) names += "+";
+    names += NOTE[i]; n++;
+  }
+  Serial.println(String(n &gt;= 2 ? "PAIR" : "SOLO") + ids);
+  screen(names, n &gt;= 2 ? "clink!" : "one cup only");
+  open_ = false;
+}
+
+void setup() {
+  auto cfg = M5.config();
+  M5.begin(cfg);
+  Serial.begin(115200);
+  M5.Display.setRotation(1);
+  inbox = xQueueCreate(32, sizeof(Msg));
+  WiFi.mode(WIFI_STA);
+  esp_wifi_set_channel(CHANNEL, WIFI_SECOND_CHAN_NONE);
+  if (esp_now_init() != ESP_OK) { screen("ERROR", "wireless"); while (true) delay(1000); }
+  esp_now_register_recv_cb(onRecv);
+  screen("ready", "waiting...");
+  Serial.println("HUB,READY,stick");
+}
+
+void loop() {
+  M5.update();
+  Msg m;
+  while (xQueueReceive(inbox, &amp;m, 0) == pdTRUE) {
+    if (m.seq == lastSeq[m.cup]) continue;        // 同一筆送兩次，只算一次
+    lastSeq[m.cup] = m.seq;
+    Serial.printf("EV,%d,%.1f,%.2f,%lu\n", m.cup, m.peak10 / 10.0, m.lat100 / 100.0, (unsigned long)millis());
+    if (!open_) { open_ = true; openAt = millis(); for (int i = 0; i &lt; 5; i++) inGroup[i] = false; }
+    inGroup[m.cup] = true;
+  }
+  if (open_ &amp;&amp; millis() - openAt &gt;= PAIR_MS) closeGroup();
+  if (M5.BtnA.wasPressed()) { Serial.println("PAIR,0,1"); screen("Do+Mi", "test"); }
+  if (millis() - lastBeat &gt;= 2000) { lastBeat = millis(); Serial.println("HUB,OK"); }
+}
+</pre><div class="step"><input type="checkbox" aria-label="完成：看接收端的螢幕"><div><p class="st">看接收端的螢幕</p><p class="sd">打開盒子 1 和 2，各按一次測試鈕。</p></div></div><p class="cheer">過關：接收端寫著 CLINK HUB。按盒子 1 出現 Do、盒子 2 出現 Mi；下面寫 one cup only 是對的，因為一次只有一杯。</p><details class="help"><summary>卡住了？</summary><ul><li>杯子有嗶，接收端沒反應：三個盒子都關機再開，還是沒有就重新上傳接收端程式</li><li>兩個盒子都顯示 Do：盒子 2 的數字沒改到，回第 4 步</li></ul></details>
+</div>
+</details>
+<details class="part" data-part="6">
+<summary><span class="pn disp" style="background:#FF5FA2;color:#141318">6</span><span><h2>讓網頁發出聲音</h2><p class="meta">電腦版 Chrome</p></span><span class="chev">›</span></summary>
+<div class="body">
+<div class="step"><input type="checkbox" aria-label="完成：關掉 Arduino IDE"><div><p class="st">關掉 Arduino IDE</p><p class="sd">它開著可能會占住接收端，網頁就連不上。接收端繼續插在電腦上。</p></div></div><div class="step"><input type="checkbox" aria-label="完成：打開網頁"><div><p class="st">打開網頁</p><p class="sd">用電腦的 <b>Chrome</b> 打開 <a href="index.html">zt00zt.github.io/clink-buzzer</a>（Safari 不行），按「直接玩碰杯音效」，打開電腦音量。</p></div></div><div class="step"><input type="checkbox" aria-label="完成：連接"><div><p class="st">連接</p><p class="sd">往下滑按「連接實體杯子」→ 選有 usbmodem 的（Windows 選 COM）→ 連線。</p></div></div><div class="step"><input type="checkbox" aria-label="完成：試聲音"><div><p class="st">試聲音</p><p class="sd">按接收端<b>正面的大按鈕</b>，它會假裝 Do 和 Mi 碰杯。</p></div></div><p class="cheer">過關：電腦響出兩個音疊在一起的和聲。用手同時按兩杯的測試鈕很難剛好同時，通常只會聽到兩個單音，不是壞掉。</p>
+</div>
+</details>
+<details class="part" data-part="7">
+<summary><span class="pn disp" style="background:#C9EE4C;color:#141318">7</span><span><h2>綁上杯子，真的乾杯</h2><p class="meta">先用空杯</p></span><span class="chev">›</span></summary>
+<div class="body">
+<div class="step"><input type="checkbox" aria-label="完成：剪魔鬼氈"><div><p class="st">剪魔鬼氈</p><p class="sd">長度是繞杯子一圈再多 5 公分，剪兩條。</p></div></div><div class="step"><input type="checkbox" aria-label="完成：綁好"><div><p class="st">綁好</p><p class="sd">盒子放在杯身下半部、螢幕朝外，魔鬼氈繞過盒子和杯子拉緊。不要壓到按鈕、不要蓋住螢幕。搖一下不會滑才算綁好。</p></div></div><div class="step"><input type="checkbox" aria-label="完成：乾杯"><div><p class="st">乾杯</p><p class="sd">兩個人各拿一杯，用杯口側面輕輕碰一下。</p></div></div><p class="cheer">過關：電腦響出 Do + Mi，接收端寫 Do+Mi 和 clink!。你做出來了！</p><p class="lab">調靈敏度</p><p class="cap">杯子螢幕左上角的 <b>&gt;1.2g</b> 是門檻，數字越大越不容易響。按正面大按鈕會依序換：0.6 → 0.9 → 1.2 → 1.6 → 2.0 → 2.6。</p>
+<table class="t"><tr><th>發生什麼</th><th>怎麼做</th></tr>
+<tr><td>碰了沒反應</td><td>換小一點的數字，把魔鬼氈拉緊</td></tr>
+<tr><td>拿起來、走路就響</td><td>換大一點的數字</td></tr>
+<tr><td>只響一個音</td><td>把沒響的那一杯數字調小</td></tr>
+<tr><td>左下角出現 TABLE</td><td>它以為是放上桌所以沒響，請用杯口側面相碰</td></tr></table>
+<p class="warn"><b>盒子不防水。</b>先用空杯調好，再裝半杯水測試，旁邊放毛巾。弄濕就馬上關機擦乾，乾之前不要充電；盒子鼓起或發燙就不要再用。裝水後杯子變重，通常要把門檻調小一格。</p>
+</div>
+</details>
+<details class="part" data-part="8">
+<summary><span class="pn disp" style="background:#FFC93C;color:#141318">8</span><span><h2>做完之後</h2><p class="meta">先停在兩杯，測好再擴充</p></span><span class="chev">›</span></summary>
+<div class="body">
+<div class="step"><input type="checkbox" aria-label="完成：找同學玩、拍影片給老師"><div><p class="st">找同學玩、拍影片給老師</p><p class="sd">確定好玩、夠準，再往下做。</p></div></div><div class="step"><input type="checkbox" aria-label="完成：加到 5 個杯子"><div><p class="st">加到 5 個杯子</p><p class="sd">每杯多買 1 個 M5StickS3，用同一份杯子程式，數字改成 2（Sol 黃）、3（La 紅）、4（高 Do 藍）。接收端不用動。</p></div></div><div class="step"><input type="checkbox" aria-label="完成：跑雙杯驗證"><div><p class="st">跑雙杯驗證</p><p class="sd">照 <a href="spec-v3.html#detect">v3 規格的動作表</a> 測 390 次，算辨識率和誤觸率。</p></div></div><p class="cap"><b>每次要玩：</b>接收端插電腦、用 Chrome 開網頁按「連接實體杯子」→ 每個杯子按一下電源鍵 → 玩完快按兩下電源鍵關機，插 USB-C 充電。</p>
+</div>
+</details>
+
+</div>
+<p class="cap" style="margin-top:20px"><b>這份的狀態（2026-12-22）：</b>兩支程式已用 M5Stack 板子資料 3.3.10、M5Unified 0.3.1 編譯通過，但還沒放進真的盒子測過；門檻 1.2g 是起始值。價格是 2026 年 12 月的參考價。參考：<a href="https://docs.m5stack.com/en/core/StickS3">M5StickS3 官方說明</a>。</p>
+<div class="copyrow"><button class="cbtn alt" id="reset">清除所有打勾</button></div>
+<footer class="foot"><p>Clink Buzzer · 杯影交織的瞬時聲景 · zt · NCKU Technology &amp; Arts · 2026</p></footer>
+</div>
+<script>
+{
+const KEY='clink-guide-b';
+const boxes=[...document.querySelectorAll('.step input')];
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+boxes.forEach((b,i)=>{b.id='s'+i;b.checked=!!saved[i];b.addEventListener('change',()=>{saved[i]=b.checked;try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){};update(b)})});
+function update(changed){let n=0;boxes.forEach(b=>{b.closest('.step').classList.toggle('ok',b.checked);if(b.checked)n++});
+ document.getElementById('barI').style.width=(n/boxes.length*100)+'%';
+ document.getElementById('progT').textContent=n===boxes.length?'全部完成！乾杯！':`${n} / ${boxes.length} 完成`;
+ const parts=[...document.querySelectorAll('.part')];
+ parts.forEach(p=>{const bs=[...p.querySelectorAll('.step input')];p.classList.toggle('done',bs.length&&bs.every(x=>x.checked))});
+ if(changed){const p=changed.closest('.part');if(p.classList.contains('done')){p.open=false;const nx=parts[parts.indexOf(p)+1];if(nx){nx.open=true;setTimeout(()=>nx.scrollIntoView({behavior:'smooth',block:'start'}),150)}}}}
+update();
+const first=[...document.querySelectorAll('.part')].find(p=>!p.classList.contains('done'));
+document.querySelectorAll('.part').forEach(p=>p.open=p===first);
+document.querySelectorAll('[data-copy]').forEach(btn=>btn.addEventListener('click',async()=>{const el=document.getElementById(btn.dataset.copy);const old=btn.textContent;
+ try{await navigator.clipboard.writeText(el.textContent);btn.textContent='已複製！'}catch(e){const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='已選取，按 ⌘C 複製'}
+ setTimeout(()=>btn.textContent=old,1800)}));
+document.getElementById('reset').addEventListener('click',()=>{saved={};try{localStorage.removeItem(KEY)}catch(e){};boxes.forEach(b=>b.checked=false);update();document.querySelectorAll('.part').forEach((p,i)=>p.open=i===0)});
+}
+</script>
+</body>
+</html>

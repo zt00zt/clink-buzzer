@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Clink Buzzer 綁帶杯套執行教學（v3 程式）</title>
+<title>Clink Buzzer A 焊接版製作步驟（綁帶杯套 v3）</title>
 <meta name="claude:search" content="Clink Buzzer 綁帶杯套 v2 執行教學：XIAO ESP32-C3、MPU6050、WS2812B 與鋰電池，一步一步打勾完成；附接線圖、杯子與接收端程式、OpenSCAD 零件盒模型。綁帶可以調整，大小杯都能用。">
 <meta name="description" content="一步一步做出碰一下就響的綁帶杯套：買零件、接線、上傳程式、做綁帶、接上網頁。">
 <meta name="theme-color" content="#E8401C">
@@ -85,12 +85,12 @@ table.t td.p{white-space:nowrap;font-weight:700;text-align:right}
 
 <header class="top"><p class="disp" style="color:var(--redtxt);font-size:20px">CLINK BUZZER</p><a href="#parts">跳到步驟 ↓</a></header>
 <section class="hero">
-<p class="lab">綁帶杯套 · 執行教學 · v3 程式（2026.12.19 依技術審查更新）</p>
+<p class="lab">A 焊接版 · 綁帶杯套 · v3 程式（2026.12.22 更新）</p>
 <h1>一條綁帶，<br>讓杯子<em>碰一下就響</em></h1>
 <p class="hand" aria-hidden="true">clink!</p>
 <p>一次只做一步，做完就打勾。進度會存在這台裝置上，關掉再打開也不會不見。卡住了就點「卡住了？」。</p>
 <div class="pills"><span>9 個部分</span><span>第一個杯套預留 2 天</span><span>一杯約 NT$445–770</span></div>
-<p class="warn"><b>v3 更新：</b>杯子和接收端程式換成 v3（不用 delay、分辨碰杯和放桌、接收端 60 毫秒配對）。第一個杯套當成工程驗證原型，做完先跑第 9 部分的雙杯驗證，通過才做第 3 到 5 杯。完整規格看 <a href="spec-v3.html">v3 規格與驗收</a>。</p>
+<p class="warn"><b>v3 更新：</b>杯子和接收端程式換成 v3（不用 delay、分辨碰杯和放桌、接收端 60 毫秒配對）。第一個杯套當成工程驗證原型，做完先跑第 9 部分的雙杯驗證，通過才做第 3 到 5 杯。完整規格看 <a href="spec-v3.html">v3 規格與驗收</a>。<br><b>12/22 更新：</b>杯子程式修正「喝飲料、杯子傾斜時一直誤響」；電池改成 400mAh 以上（板子充電電流約 380mA，電池太小會充得太急）。不想焊接的話，看 <a href="guide-b.html">B 免焊版</a>，兩版比較在 <a href="build.html">兩種做法</a>。</p>
 </section>
 <div class="prog" aria-live="polite"><div class="bar"><i id="barI"></i></div><p id="progT">0 / 0 完成</p></div>
 
@@ -123,7 +123,7 @@ table.t td.p{white-space:nowrap;font-weight:700;text-align:right}
 <tr><th>每個杯套</th><th>數量</th><th style="text-align:right">參考價</th></tr>
 <tr><td><b>Seeed XIAO ESP32-C3</b>（大拇指大的主板，有無線、能充鋰電池；<b>盒子裡附的小天線一定要留著</b>）</td><td>1</td><td class="p">NT$250–450</td></tr>
 <tr><td><b>MPU6050 加速度計</b>（藍色小板，常叫 GY-521）</td><td>1</td><td class="p">NT$60–100</td></tr>
-<tr><td><b>鋰聚合物電池</b> 3.7V 300–400mAh，<b>要有保護板</b>（例如 402535）</td><td>1</td><td class="p">NT$100–150</td></tr>
+<tr><td><b>鋰聚合物電池</b> 3.7V <b>400mAh 以上</b>，<b>要有保護板</b>（例如 502535，尺寸 36×27×6mm 以內）</td><td>1</td><td class="p">NT$100–150</td></tr>
 <tr><td><b>迷你自鎖式按壓開關</b>（按一下開、再按一下關）</td><td>1</td><td class="p">NT$5–10</td></tr>
 <tr><td><b>WS2812B mini 燈</b>（單顆或一小段燈條）</td><td>1</td><td class="p">NT$10–20</td></tr>
 <tr><td><b>背對背魔鬼氈綁帶</b> 寬 25mm，剪約 33 公分（一卷能剪很多條）</td><td>1 條</td><td class="p">約 NT$10–20</td></tr>
@@ -176,6 +176,7 @@ table.t td.p{white-space:nowrap;font-weight:700;text-align:right}
 //      放到桌上是從底部撞（沿著杯子的直立方向）。側向比例太低就不送。
 //   3. 送出衝擊強度和側向比例，接收端用 60 毫秒配對（v2 是網頁 0.2 秒）。
 //   4. 序列埠輸入 l 開始／停止記錄，每個事件印一行 CSV，拿來算辨識率。
+//   5. (12/22) 修正：喝飲料、杯子傾斜時不會一直誤響（重力方向跟著傾斜更新）。
 //
 // 每個杯子只要改「CUP_ID」那一行：
 //   0 = Do  粉紅杯   1 = Mi  萊姆杯   2 = Sol 黃杯
@@ -328,6 +329,7 @@ void setup() {
   peer.channel = CHANNEL; peer.encrypt = false;
   esp_now_add_peer(&amp;peer);
 
+  seq = esp_random() &amp; 0xFFFFFF;                  // 重開機後編號不會跟上次重複
   idle();
   Serial.printf("Clink Buzzer v3 cup %d (%s) ready. threshold %.1fg  side %.2f\n", CUP_ID, NOTE[CUP_ID], threshold, latMin);
   if (!mpuOK) Serial.println("找不到 MPU6050：檢查 SDA→D4、SCL→D5、VCC→3V3、GND→GND。還是可以輸入 t 測試。");
@@ -349,7 +351,8 @@ void loop() {
   float dx = x - gx, dy = y - gy, dz = z - gz;     // 扣掉重力，剩下的是晃動和撞擊
   float mag = sqrtf(dx * dx + dy * dy + dz * dz);
 
-  if (mag &lt; 0.08f) {                               // 很安靜時，慢慢更新重力方向
+  float total = sqrtf(x * x + y * y + z * z);
+  if (!peaking &amp;&amp; fabsf(total - 1.0f) &lt; 0.08f) {   // 沒在撞的時候，跟著杯子傾斜更新重力方向
     gx += (x - gx) * 0.02f; gy += (y - gy) * 0.02f; gz += (z - gz) * 0.02f;
   }
 
@@ -358,7 +361,7 @@ void loop() {
     if (millis() - peakStart &gt;= PEAK_MS) finishPeak();
     return;
   }
-  if (mag &gt; threshold &amp;&amp; millis() - lastHit &gt; REFRACT_MS) {
+  if (mag &gt; threshold &amp;&amp; fabsf(total - 1.0f) &gt; 0.15f &amp;&amp; millis() - lastHit &gt; REFRACT_MS) {
     peaking = true; peakStart = millis();
     pkMag = mag; pkX = dx; pkY = dy; pkZ = dz;
   }
